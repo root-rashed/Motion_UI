@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NOVA_AI — Today AI Aligns With Bold Dreams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a;
+  }
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:auto; }
+  body{
+    background:var(--bg);
+    color:#fff;
+    font-family:'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+  }
+  .font-mono{ font-family:'Inter', system-ui, sans-serif; }
+  ::selection{ background:rgba(255,255,255,0.2); }
+
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; border:none; cursor:pointer; background:none; color:inherit; }
+  img{ display:block; max-width:100%; }
+
+  .visually-hidden{
+    position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+  }
+
+  /* ---------- Layout helpers ---------- */
+  .px-rhythm{ padding-left:20px; padding-right:20px; }
+  @media (min-width:640px){ .px-rhythm{ padding-left:32px; padding-right:32px; } }
+  @media (min-width:768px){ .px-rhythm{ padding-left:48px; padding-right:48px; } }
+
+  .section{
+    position:relative;
+    min-height:100vh;
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding-top:96px;
+    padding-bottom:48px;
+  }
+  @media (min-width:640px){ .section{ padding-top:112px; } }
+  @media (min-width:768px){ .section{ padding-bottom:64px; } }
+
+  .spacer{ height:80vh; }
+
+  /* ---------- Reveal animation ---------- */
+  .reveal{
+    transform:translateY(32px);
+    opacity:0;
+    transition:transform 700ms ease-out, opacity 700ms ease-out;
+    will-change:transform, opacity;
+  }
+  .reveal.is-visible{
+    transform:translateY(0);
+    opacity:1;
+  }
+  @media (prefers-reduced-motion:reduce){
+    .reveal{ transition:none; transform:none; opacity:1; }
+  }
+
+  /* ---------- Glass / material tokens ---------- */
+  .glass-panel{ background:rgba(255,255,255,0.15); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  .glass-panel-lg{ background:rgba(255,255,255,0.10); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  .glass-border{ border:1px solid rgba(255,255,255,0.15); }
+  .glass-border-20{ border:1px solid rgba(255,255,255,0.20); }
+  .glass-border-25{ border:1px solid rgba(255,255,255,0.25); }
+
+  .drop-shadow-md{ filter:drop-shadow(0 4px 6px rgba(0,0,0,0.35)); }
+  .drop-shadow-lg{ filter:drop-shadow(0 8px 14px rgba(0,0,0,0.4)); }
+
+  .mono-label{
+    font-family:'Inter', system-ui, sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.15em;
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    border-left:2px solid #fff;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    padding:6px 12px;
+    font-size:11px;
+  }
+
+  .btn-primary{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    border-radius:9999px;
+    background:#fff;
+    color:#000;
+    font-weight:500;
+    transition:background 300ms ease;
+  }
+  .btn-primary:hover{ background:rgba(255,255,255,0.85); }
+
+  .btn-secondary{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    border-radius:9999px;
+    border:1px solid rgba(255,255,255,0.25);
+    background:rgba(255,255,255,0.10);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    color:#fff;
+    transition:background 300ms ease;
+  }
+  .btn-secondary:hover{ background:rgba(255,255,255,0.20); }
+
+  /* ---------- Scroll video background ---------- */
+  .scroll-video{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:#0a0a0a;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .scroll-video__layer{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:opacity 500ms ease;
+  }
+  .scroll-video__poster{ z-index:1; opacity:1; }
+  .scroll-video__video{ z-index:2; opacity:0; }
+  .scroll-video__canvas{ z-index:3; opacity:0; }
+
+  /* ---------- App wrapper ---------- */
+  .app{ position:relative; z-index:10; }
+
+  /* ---------- Navbar ---------- */
+  .navbar{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:50;
+    border-bottom:1px solid rgba(255,255,255,0.15);
+  }
+  .navbar__row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-top:16px;
+    padding-bottom:16px;
+  }
+  .navbar__brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:18px;
+    font-weight:500;
+    letter-spacing:-0.02em;
+  }
+  @media (min-width:640px){ .navbar__brand{ font-size:20px; } }
+
+  .navbar__links{
+    display:none;
+    align-items:center;
+    gap:32px;
+    font-size:14px;
+    color:rgba(255,255,255,0.85);
+  }
+  @media (min-width:768px){ .navbar__links{ display:flex; } }
+  @media (min-width:1024px){ .navbar__links{ gap:40px; } }
+  .navbar__links a{ transition:color 300ms ease; }
+  .navbar__links a:hover{ color:#fff; }
+  .navbar__sup{
+    font-size:10px;
+    color:rgba(255,255,255,0.6);
+    vertical-align:super;
+    margin-left:2px;
+  }
+
+  .navbar__cta{
+    border-radius:6px;
+    border:1px solid rgba(255,255,255,0.20);
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    padding:8px 16px;
+    font-size:12px;
+    transition:background 300ms ease;
+  }
+  @media (min-width:640px){ .navbar__cta{ padding:8px 20px; font-size:14px; } }
+  .navbar__cta:hover{ background:rgba(255,255,255,0.25); }
+
+  /* ---------- Section One ---------- */
+  .hero-top{
+    display:flex;
+    flex-direction:column;
+    gap:32px;
+  }
+  @media (min-width:640px){
+    .hero-top{ flex-direction:row; justify-content:space-between; }
+  }
+
+  .hero-services{ display:flex; flex-direction:column; gap:8px; }
+  .hero-services span{
+    font-size:12px;
+    color:rgba(255,255,255,0.90);
+  }
+
+  .hero-intro{
+    max-width:320px;
+    font-size:18px;
+    line-height:1.7;
+    color:#fff;
+  }
+  @media (min-width:640px){
+    .hero-intro{ font-size:20px; text-align:right; margin-left:auto; }
+  }
+
+  .hero-bottom{
+    display:flex;
+    flex-direction:column;
+    gap:32px;
+  }
+  @media (min-width:768px){
+    .hero-bottom{ flex-direction:row; align-items:flex-end; justify-content:space-between; }
+  }
+
+  .hero-badge{ margin-bottom:20px; }
+
+  .hero-h1, .h2-display{
+    font-size:48px;
+    font-weight:400;
+    line-height:1.05;
+    letter-spacing:-0.02em;
+    color:#fff;
+  }
+  @media (min-width:640px){ .hero-h1, .h2-display{ font-size:60px; } }
+  @media (min-width:1024px){ .hero-h1, .h2-display{ font-size:72px; } }
+
+  .contact-card{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    padding:12px;
+  }
+  .contact-card__img{
+    height:96px;
+    width:80px;
+    border-radius:8px;
+    object-fit:cover;
+    flex-shrink:0;
+  }
+  .contact-card__text{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding-right:8px;
+  }
+  .contact-card__name{ font-size:14px; font-weight:500; color:#fff; }
+  .contact-card__role{ font-size:10px; color:rgba(255,255,255,0.6); }
+  .contact-card__btn{
+    margin-top:6px;
+    padding:8px 16px;
+    font-size:12px;
+  }
+
+  /* ---------- Section Two ---------- */
+  .s2-top{
+    display:flex;
+    flex-direction:column;
+    gap:32px;
+  }
+  @media (min-width:640px){
+    .s2-top{ flex-direction:row; justify-content:space-between; }
+  }
+  .s2-copy{
+    max-width:384px;
+    font-size:18px;
+    line-height:1.7;
+    color:#fff;
+  }
+  @media (min-width:640px){
+    .s2-copy{ font-size:20px; text-align:right; margin-left:auto; }
+  }
+
+  .s2-bottom{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    gap:48px;
+  }
+  @media (min-width:768px){
+    .s2-bottom{ flex-direction:row; align-items:flex-end; justify-content:space-between; gap:64px; }
+  }
+
+  .s2-left{ max-width:576px; }
+  .s2-body{
+    margin-top:24px;
+    max-width:420px;
+    font-size:14px;
+    color:rgba(255,255,255,0.8);
+  }
+  @media (min-width:640px){ .s2-body{ font-size:16px; } }
+
+  .s2-ctas{
+    margin-top:32px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .s2-ctas .btn-primary, .s2-ctas .btn-secondary{
+    padding:10px 20px;
+    font-size:12px;
+  }
+  @media (min-width:640px){ .s2-ctas .btn-primary, .s2-ctas .btn-secondary{ font-size:14px; } }
+
+  .capability-panel{
+    width:100%;
+    max-width:448px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,0.15);
+    background:rgba(255,255,255,0.10);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    padding-left:20px;
+    padding-right:20px;
+  }
+  @media (min-width:640px){ .capability-panel{ padding-left:24px; padding-right:24px; } }
+
+  .capability-row{
+    display:flex;
+    gap:20px;
+    padding-top:20px;
+    padding-bottom:20px;
+    border-bottom:1px solid rgba(255,255,255,0.15);
+  }
+  .capability-row:last-child{ border-bottom:none; }
+  .capability-index{
+    font-size:11px;
+    letter-spacing:0.15em;
+    color:rgba(255,255,255,0.55);
+    flex-shrink:0;
+  }
+  .capability-title-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .capability-title{
+    font-size:16px;
+    font-weight:500;
+    color:#fff;
+  }
+  @media (min-width:640px){ .capability-title{ font-size:18px; } }
+  .capability-chevron{
+    color:rgba(255,255,255,0.4);
+    transition:transform 300ms ease, color 300ms ease;
+    flex-shrink:0;
+  }
+  .capability-row:hover .capability-chevron{
+    transform:translateX(2px);
+    color:#fff;
+  }
+  .capability-body{
+    margin-top:6px;
+    font-size:14px;
+    line-height:1.6;
+    color:rgba(255,255,255,0.7);
+  }
+
+  /* Icon sizing */
+  svg.icon{ display:block; flex-shrink:0; }
+</style>
+</head>
+<body>
+
+  <!-- Scroll-scrubbed video background -->
+  <div class="scroll-video" id="scrollVideo">
+    <img
+      class="scroll-video__layer scroll-video__poster"
+      id="posterImg"
+      src="/hero-poster.jpg"
+      alt=""
+      aria-hidden="true"
+    />
+    <video
+      class="scroll-video__layer scroll-video__video"
+      id="visibleVideo"
+      src="/v1.mp4"
+      muted
+      playsinline
+      preload="auto"
+      aria-hidden="true"
+    ></video>
+    <canvas class="scroll-video__layer scroll-video__canvas" id="frameCanvas" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="app">
+    <!-- Navbar -->
+    <header class="navbar glass-border">
+      <div class="px-rhythm navbar__row">
+        <div class="navbar__brand reveal" data-delay="0">
+          <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+            <path d="m3.3 7 8.7 5 8.7-5"></path>
+            <path d="M12 22V12"></path>
+          </svg>
+          <span>novaai</span>
+        </div>
+
+        <nav class="navbar__links">
+          <a href="#" class="reveal" data-delay="100">Projects<span class="navbar__sup font-mono">6</span></a>
+          <a href="#" class="reveal" data-delay="200">About</a>
+          <a href="#" class="reveal" data-delay="300">Blog</a>
+          <a href="#" class="reveal" data-delay="400">Contact</a>
+        </nav>
+
+        <button class="navbar__cta reveal" data-delay="500">Get Free Consultation</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Section One — Hero -->
+      <section class="section px-rhythm" aria-label="Hero">
+        <div class="hero-top">
+          <div class="hero-services">
+            <span class="mono-label drop-shadow-md reveal" data-delay="150">/ AI AUTOMATION</span>
+            <span class="mono-label drop-shadow-md reveal" data-delay="270">/ AI INTEGRATION</span>
+            <span class="mono-label drop-shadow-md reveal" data-delay="390">/ AI AGENT DEVELOPMENT</span>
+          </div>
+
+          <p class="hero-intro drop-shadow-md reveal" data-delay="300">
+            We design automation that brings clarity, precision, and efficiency to the way your company operates.
+          </p>
+        </div>
+
+        <div class="hero-bottom">
+          <div>
+            <div class="badge mono-label hero-badge reveal" data-delay="150">We Automate 100+ Businesses</div>
+            <h1 class="hero-h1 drop-shadow-lg reveal" data-delay="280">Clear. Precise.<br />Automated.</h1>
+          </div>
+
+          <div class="contact-card reveal" data-delay="420">
+            <img
+              class="contact-card__img"
+              src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260728_050334_5b076e26-0ce7-4898-b432-d764190e448f.png&w=1280&q=85"
+              alt="Mitha, co-founder of NovaAI"
+            />
+            <div class="contact-card__text">
+              <span class="contact-card__name">Talk with Mitha</span>
+              <span class="contact-card__role mono-label">Co-founder of NovaAI</span>
+              <button class="btn-primary contact-card__btn">
+                Book 15-mins call
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mid spacer: gives scroll room to scrub the video -->
+      <div class="spacer" aria-hidden="true"></div>
+
+      <!-- Section Two — Capability -->
+      <section class="section px-rhythm" aria-label="Capability">
+        <div class="s2-top">
+          <div class="badge mono-label reveal" data-delay="120">Insight On Demand</div>
+          <p class="s2-copy drop-shadow-md reveal" data-delay="220">
+            Our AI doesn't just respond — it interprets, sharpens, and delivers the signal you need.
+          </p>
+        </div>
+
+        <div class="s2-bottom">
+          <div class="s2-left">
+            <h2 class="h2-display drop-shadow-lg reveal" data-delay="180">Learn to see<br />brilliantly.</h2>
+            <p class="s2-body drop-shadow-md reveal" data-delay="320">
+              From the first sketch to the final render, Nova turns raw intent into decisions your team can act on — quietly, precisely, at speed.
+            </p>
+            <div class="s2-ctas reveal" data-delay="420">
+              <button class="btn-primary">
+                Run the demo
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+              <button class="btn-secondary">Free consultation</button>
+            </div>
+          </div>
+
+          <div class="capability-panel">
+            <div class="capability-row reveal" data-delay="300">
+              <span class="capability-index font-mono">01</span>
+              <div>
+                <div class="capability-title-row">
+                  <span class="capability-title">Real-time vision</span>
+                  <svg class="icon capability-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                </div>
+                <p class="capability-body">Reads context as it happens and surfaces what matters before you ask.</p>
+              </div>
+            </div>
+            <div class="capability-row reveal" data-delay="410">
+              <span class="capability-index font-mono">02</span>
+              <div>
+                <div class="capability-title-row">
+                  <span class="capability-title">Layered insight</span>
+                  <svg class="icon capability-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                </div>
+                <p class="capability-body">Moves from rough outline to sharp output without losing the thread.</p>
+              </div>
+            </div>
+            <div class="capability-row reveal" data-delay="520">
+              <span class="capability-index font-mono">03</span>
+              <div>
+                <div class="capability-title-row">
+                  <span class="capability-title">Adaptive speed</span>
+                  <svg class="icon capability-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                </div>
+                <p class="capability-body">Learns your cadence and tightens every pass as you work.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     1. Reveal-on-scroll (IntersectionObserver)
+     ============================================================ */
+  var revealEls = document.querySelectorAll(".reveal");
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        var el = entry.target;
+        var delay = el.getAttribute("data-delay") || "0";
+        el.style.transitionDelay = delay + "ms";
+        el.classList.add("is-visible");
+        io.unobserve(el);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(function(el){ io.observe(el); });
+
+  /* ============================================================
+     2. Scroll-scrubbed video background
+     ============================================================ */
+  var VIDEO_URL = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260729_102822_0e6c87e8-c141-4744-bf32-ad30db296371.mp4";
+  var MAX_FRAMES = 90;
+  var MIN_FRAMES = 24;
+  var FRAME_MAX_WIDTH = 960;
+
+  var posterEl = document.getElementById("posterImg");
+  var videoEl = document.getElementById("visibleVideo");
+  var canvasEl = document.getElementById("frameCanvas");
+  var ctx = canvasEl.getContext("2d");
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var target = 0;      // raw scroll progress 0-1
+  var smoothed = 0;    // lerp-smoothed progress
+  var LERP = 0.12;
+
+  var frameCache = [];       // array of ImageBitmap
+  var frameCacheReady = false;
+  var videoHasFrame = false;
+  var lastSeekTime = -1;
+
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  function updateTargetProgress(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    if(max <= 0){ target = 0; return; }
+    target = clamp(window.scrollY / max, 0, 1);
+  }
+
+  window.addEventListener("scroll", updateTargetProgress, { passive: true });
+  window.addEventListener("resize", updateTargetProgress);
+  updateTargetProgress();
+
+  function sizeCanvas(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = canvasEl.clientWidth, h = canvasEl.clientHeight;
+    canvasEl.width = Math.round(w * dpr);
+    canvasEl.height = Math.round(h * dpr);
+  }
+  window.addEventListener("resize", sizeCanvas);
+  sizeCanvas();
+
+  function drawCover(img, iw, ih){
+    var cw = canvasEl.width, ch = canvasEl.height;
+    var scale = Math.max(cw / iw, ch / ih);
+    var dw = iw * scale, dh = ih * scale;
+    var dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  function fadeOut(el){ el.style.opacity = "0"; }
+  function fadeIn(el){ el.style.opacity = "1"; }
+
+  /* --- Poster fade-out once video/frame cache is ready --- */
+  function maybeHidePoster(){
+    if(videoHasFrame || frameCacheReady){
+      fadeOut(posterEl);
+    }
+  }
+
+  videoEl.addEventListener("loadeddata", function(){
+    videoHasFrame = true;
+    if(!frameCacheReady){ fadeIn(videoEl); }
+    maybeHidePoster();
+    // begin offscreen frame extraction after a short yield
+    setTimeout(startFrameExtraction, 300);
+  });
+
+  /* --- Offscreen frame extraction into an ImageBitmap cache --- */
+  function startFrameExtraction(){
+    if(reduceMotion) return; // keep it simple, skip heavy work
+    var offscreen = document.createElement("video");
+    offscreen.src = VIDEO_URL;
+    offscreen.muted = true;
+    offscreen.playsInline = true;
+    offscreen.preload = "auto";
+    offscreen.crossOrigin = "anonymous";
+
+    offscreen.addEventListener("loadedmetadata", function(){
+      var duration = offscreen.duration || 0;
+      if(!isFinite(duration) || duration <= 0) return;
+
+      var frameCount = Math.max(MIN_FRAMES, Math.min(MAX_FRAMES, Math.round(duration * 12)));
+      var scale = Math.min(1, FRAME_MAX_WIDTH / (offscreen.videoWidth || FRAME_MAX_WIDTH));
+      var fw = Math.round((offscreen.videoWidth || FRAME_MAX_WIDTH) * scale);
+      var fh = Math.round((offscreen.videoHeight || 540) * scale);
+
+      var extractCanvas = document.createElement("canvas");
+      extractCanvas.width = fw;
+      extractCanvas.height = fh;
+      var ectx = extractCanvas.getContext("2d");
+
+      var i = 0;
+
+      function seekNext(){
+        if(i >= frameCount){
+          frameCacheReady = true;
+          fadeIn(canvasEl);
+          fadeOut(videoEl);
+          maybeHidePoster();
+          return;
+        }
+        var t = (i / (frameCount - 1)) * Math.max(0, duration - 0.05);
+        offscreen.currentTime = t;
+      }
+
+      offscreen.addEventListener("seeked", function onSeeked(){
+        ectx.drawImage(offscreen, 0, 0, fw, fh);
+        try{
+          extractCanvas.toBlob(function(blob){
+            if(blob){
+              createImageBitmap(blob).then(function(bmp){
+                frameCache[i] = bmp;
+              }).catch(function(){});
+            }
+            i++;
+            seekNext();
+          }, "image/jpeg", 0.85);
+        }catch(e){
+          i++;
+          seekNext();
+        }
+      });
+
+      seekNext();
+    });
+  }
+
+  /* --- Render loop: draw scrubbed frame each rAF --- */
+  function renderLoop(){
+    smoothed += (target - smoothed) * LERP;
+
+    if(frameCacheReady && frameCache.length){
+      var idx = clamp(Math.round(smoothed * (frameCache.length - 1)), 0, frameCache.length - 1);
+      var bmp = frameCache[idx];
+      if(bmp){
+        drawCover(bmp, bmp.width, bmp.height);
+      }
+    } else if(videoHasFrame && videoEl.duration){
+      var seekT = smoothed * Math.max(0, videoEl.duration - 0.05);
+      if(Math.abs(seekT - lastSeekTime) > 0.04){
+        try{ videoEl.currentTime = seekT; }catch(e){}
+        lastSeekTime = seekT;
+      }
+    }
+
+    requestAnimationFrame(renderLoop);
+  }
+
+  posterEl.addEventListener("error", function(){ posterEl.style.display = "none"; });
+  videoEl.addEventListener("error", function(){ /* fall back to poster only */ });
+
+  requestAnimationFrame(renderLoop);
+})();
+</script>
+</body>
+</html>

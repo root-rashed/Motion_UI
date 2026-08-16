@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mainframe</title>
+
+<!-- Fonts -->
+<link rel="stylesheet" href="https://db.onlinewebfonts.com/c/5ac3fe7c6abd2f62067f266d89671492?family=HelveticaNowDisplay-Medium" />
+<link rel="stylesheet" href="https://db.onlinewebfonts.com/c/1aa3377e489837a26d019bba501e779d?family=HelveticaNowDisplayW01-Rg" />
+
+<!-- Tailwind (CDN build, closest replacement for the Tailwind build step in the original stack) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  :root {
+    --font-heading: 'HelveticaNowDisplay-Medium', 'Helvetica Neue', Arial, sans-serif;
+    --font-body: 'HelveticaNowDisplayW01-Rg', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+
+  .font-heading {
+    font-family: var(--font-heading);
+  }
+
+  /* Background video */
+  #bg-video {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% center;
+  }
+
+  /* Blinking typewriter cursor */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  .type-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: #000;
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 1s step-end infinite;
+  }
+
+  /* Intro label */
+  .intro-label {
+    pointer-events: none;
+    user-select: none;
+    font-size: clamp(18px, 4vw, 26px);
+    line-height: 1.3;
+    font-weight: 400;
+    color: #000;
+    filter: blur(4px);
+  }
+
+  /* Typewriter line */
+  .typewriter-line {
+    color: #000;
+    font-size: clamp(18px, 4vw, 26px);
+    line-height: 1.35;
+    font-weight: 400;
+    min-height: 54px;
+  }
+
+  /* Pills fade-in */
+  .pills-container {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .pills-container.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    border-radius: 9999px;
+    font-size: 13px;
+    padding: 0.3em 1rem;
+    margin: 0 0.2em 0.4em 0.2em;
+  }
+  @media (min-width: 640px) {
+    .pill {
+      font-size: 15px;
+      padding: 0.3em 1.25rem;
+    }
+  }
+
+  .pill-white {
+    background: #fff;
+    color: #000;
+    border: 1px solid rgba(0,0,0,0.1);
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .pill-white:hover {
+    background: #000;
+    color: #fff;
+  }
+
+  .pill-outline {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #fff;
+    gap: 0.5rem;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  @media (min-width: 640px) {
+    .pill-outline { gap: 0.75rem; }
+  }
+  .pill-outline:hover {
+    background: #fff;
+    color: #000;
+  }
+
+  /* Hamburger */
+  .hamburger-bar {
+    width: 24px;
+    height: 2px;
+    background: #000;
+    transition: all 0.3s;
+  }
+  .hamburger-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hamburger-wrap.open .bar-1 {
+    transform: rotate(45deg) translate(4px, 7px);
+  }
+  .hamburger-wrap.open .bar-2 {
+    opacity: 0;
+  }
+  .hamburger-wrap.open .bar-3 {
+    transform: rotate(-45deg) translate(4px, -7px);
+  }
+
+  /* Mobile overlay */
+  #mobile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    gap: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  #mobile-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+</style>
+</head>
+
+<body class="text-black">
+
+  <!-- Background video, mouse-scrub controlled -->
+  <video
+    id="bg-video"
+    muted
+    playsinline
+    preload="auto"
+    src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260530_042513_df96a13b-6155-4f6e-8b93-c9dee66fba08.mp4"
+  ></video>
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 left-0 w-full z-10 px-5 sm:px-8 py-4 sm:py-5 flex justify-between items-center">
+    <!-- Logo -->
+    <div class="flex flex-row items-center gap-3">
+      <span class="font-heading text-[21px] sm:text-[26px] tracking-tight text-black">Mainframe&reg;</span>
+      <span class="text-[25px] sm:text-[30px] text-black select-none" style="letter-spacing: -0.02em;">&#10035;&#65038;</span>
+    </div>
+
+    <!-- Desktop nav links -->
+    <div class="hidden md:flex flex-row text-[23px] text-black">
+      <a href="#" class="hover:opacity-60 transition-opacity">Labs</a><span>,&nbsp;</span>
+      <a href="#" class="hover:opacity-60 transition-opacity">Studio</a><span>,&nbsp;</span>
+      <a href="#" class="hover:opacity-60 transition-opacity">Openings</a><span>,&nbsp;</span>
+      <a href="#" class="hover:opacity-60 transition-opacity">Shop</a>
+    </div>
+
+    <!-- Desktop CTA -->
+    <a href="#" class="hidden md:block text-[23px] text-black underline underline-offset-2 hover:opacity-60 transition-opacity">Get in touch</a>
+
+    <!-- Mobile hamburger -->
+    <button id="hamburger-btn" class="md:hidden hamburger-wrap" aria-label="Toggle menu">
+      <span class="hamburger-bar bar-1"></span>
+      <span class="hamburger-bar bar-2"></span>
+      <span class="hamburger-bar bar-3"></span>
+    </button>
+  </nav>
+
+  <!-- Mobile overlay -->
+  <div id="mobile-overlay" class="md:hidden">
+    <a href="#" class="text-[32px] font-medium text-black">Labs</a>
+    <a href="#" class="text-[32px] font-medium text-black">Studio</a>
+    <a href="#" class="text-[32px] font-medium text-black">Openings</a>
+    <a href="#" class="text-[32px] font-medium text-black">Shop</a>
+    <a href="#" class="text-[32px] font-medium text-black underline underline-offset-2">Get in touch</a>
+  </div>
+
+  <!-- Hero -->
+  <section class="relative z-[1] h-screen flex flex-col justify-end pb-12 md:justify-center md:pb-0 px-5 sm:px-8 md:px-10 overflow-hidden">
+    <div class="max-w-xl relative z-10">
+
+      <!-- Blurred intro label -->
+      <p class="intro-label mb-5 sm:mb-6">
+        Hey there, meet A.R.I.A,<br />
+        Mainframe's Adaptive Response Interface Agent
+      </p>
+
+      <!-- Typewriter text -->
+      <p id="typewriter" class="typewriter-line mb-5 sm:mb-6"></p>
+
+      <!-- Action pills -->
+      <div id="pills" class="pills-container flex flex-wrap gap-y-1">
+        <button class="pill pill-white">Pitch us an idea</button>
+        <button class="pill pill-white">Come work here</button>
+        <button class="pill pill-white">Send a brief hello</button>
+        <button class="pill pill-white">See how we operate</button>
+        <button id="email-pill" class="pill pill-outline">
+          <span>Reach us: <span class="underline underline-offset-1">hello@mainframe.co</span></span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1" y="1" width="7" height="7" stroke="currentColor" stroke-width="1"/>
+            <rect x="4" y="4" width="7" height="7" stroke="currentColor" stroke-width="1"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    // ---------- Background video mouse-scrub control ----------
+    (function () {
+      const video = document.getElementById('bg-video');
+      const SENSITIVITY = 0.8;
+      let prevX = null;
+      let targetTime = 0;
+      let seeking = false;
+      let metadataReady = false;
+
+      video.addEventListener('loadedmetadata', function () {
+        metadataReady = true;
+        targetTime = video.currentTime || 0;
+      });
+
+      function requestSeek(time) {
+        if (!metadataReady || !isFinite(video.duration)) return;
+        targetTime = Math.max(0, Math.min(video.duration, time));
+        if (!seeking) {
+          seeking = true;
+          video.currentTime = targetTime;
+        }
+      }
+
+      video.addEventListener('seeked', function () {
+        if (Math.abs(video.currentTime - targetTime) > 0.01) {
+          video.currentTime = targetTime;
+        } else {
+          seeking = false;
+        }
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (prevX === null) {
+          prevX = e.clientX;
+          return;
+        }
+        const delta = e.clientX - prevX;
+        prevX = e.clientX;
+
+        if (!metadataReady || !isFinite(video.duration)) return;
+
+        const offset = (delta / window.innerWidth) * SENSITIVITY * video.duration;
+        requestSeek(targetTime + offset);
+      });
+    })();
+
+    // ---------- Typewriter ----------
+    (function () {
+      const text = "Glad you stopped in. Good taste tends to find us. Now, what are we building?";
+      const speed = 38;
+      const startDelay = 600;
+      const el = document.getElementById('typewriter');
+
+      let i = 0;
+
+      function addCursor() {
+        const cursor = document.createElement('span');
+        cursor.className = 'type-cursor';
+        el.appendChild(cursor);
+        return cursor;
+      }
+
+      let cursor = addCursor();
+
+      setTimeout(function () {
+        const interval = setInterval(function () {
+          if (i < text.length) {
+            const charNode = document.createTextNode(text.charAt(i));
+            el.insertBefore(charNode, cursor);
+            i++;
+          } else {
+            clearInterval(interval);
+            if (cursor && cursor.parentNode) {
+              cursor.parentNode.removeChild(cursor);
+            }
+          }
+        }, speed);
+      }, startDelay);
+    })();
+
+    // ---------- Pills fade-in (independent of typewriter) ----------
+    (function () {
+      setTimeout(function () {
+        document.getElementById('pills').classList.add('visible');
+      }, 400);
+    })();
+
+    // ---------- Mobile menu toggle ----------
+    (function () {
+      const btn = document.getElementById('hamburger-btn');
+      const overlay = document.getElementById('mobile-overlay');
+      let open = false;
+
+      btn.addEventListener('click', function () {
+        open = !open;
+        btn.classList.toggle('open', open);
+        overlay.classList.toggle('open', open);
+      });
+
+      overlay.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          open = false;
+          btn.classList.remove('open');
+          overlay.classList.remove('open');
+        });
+      });
+    })();
+
+    // ---------- Copy email to clipboard ----------
+    (function () {
+      const emailPill = document.getElementById('email-pill');
+      emailPill.addEventListener('click', function () {
+        navigator.clipboard.writeText('hello@mainframe.co').catch(function () {});
+      });
+    })();
+  </script>
+
+</body>
+</html>

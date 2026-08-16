@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VEX</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --pad-x: 1.5rem; /* px-6 */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: #000;
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Layout helpers (mimic Tailwind utilities used) ---------- */
+  .page-padding {
+    padding-left: 1.5rem;   /* px-6 */
+    padding-right: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .page-padding { padding-left: 3rem; padding-right: 3rem; } /* md:px-12 */
+  }
+  @media (min-width: 1024px) {
+    .page-padding { padding-left: 4rem; padding-right: 4rem; } /* lg:px-16 */
+  }
+
+  .hero-wrapper {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* ---------- Video background ---------- */
+  .bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  /* No overlay whatsoever, per spec */
+
+  /* ---------- Content column ---------- */
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ---------- Navbar ---------- */
+  .navbar-outer {
+    padding-top: 1.5rem; /* pt-6 */
+  }
+
+  .liquid-glass {
+    background: rgba(0, 0, 0, 0.4);
+    background-blend-mode: luminosity;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: none;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    background: linear-gradient(180deg,
+      rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 20%,
+      rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+      rgba(255,255,255,0.1) 80%, rgba(255,255,255,0.3) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .navbar {
+    border-radius: 0.75rem; /* rounded-xl */
+    padding: 0.5rem 1rem;   /* px-4 py-2 */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-size: 1.5rem;      /* text-2xl */
+    font-weight: 600;
+    letter-spacing: -0.025em; /* tracking-tight */
+  }
+
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 2rem; /* gap-8 */
+    list-style: none;
+    font-size: 0.875rem; /* text-sm */
+  }
+  @media (min-width: 768px) {
+    .nav-links { display: flex; }
+  }
+  .nav-links a {
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover {
+    color: #d1d5db; /* gray-300 */
+  }
+
+  .nav-cta {
+    background: #fff;
+    color: #000;
+    padding: 0.5rem 1.5rem; /* px-6 py-2 */
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+  }
+  .nav-cta:hover {
+    background: #f3f4f6; /* gray-100 */
+  }
+
+  /* ---------- Hero body (bottom-aligned) ---------- */
+  .hero-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 3rem; /* pb-12 */
+  }
+  @media (min-width: 1024px) {
+    .hero-body { padding-bottom: 4rem; } /* lg:pb-16 */
+  }
+
+  .hero-grid {
+    display: block;
+  }
+  @media (min-width: 1024px) {
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+  }
+
+  /* Heading */
+  .hero-heading {
+    font-size: 2.25rem; /* text-4xl */
+    font-weight: 400;
+    margin-bottom: 1rem;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  @media (min-width: 768px) {
+    .hero-heading { font-size: 3rem; } /* md:text-5xl */
+  }
+  @media (min-width: 1024px) {
+    .hero-heading { font-size: 3.75rem; } /* lg:text-6xl */
+  }
+  @media (min-width: 1280px) {
+    .hero-heading { font-size: 4.5rem; } /* xl:text-7xl */
+  }
+
+  .heading-line {
+    display: block;
+  }
+
+  .char-span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateX(-18px);
+    transition: opacity 500ms ease, transform 500ms ease;
+  }
+  .char-span.char-in {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Subheading */
+  .hero-sub {
+    font-size: 1rem; /* text-base */
+    color: #d1d5db;  /* gray-300 */
+    margin-bottom: 1.25rem;
+    max-width: 40rem;
+  }
+  @media (min-width: 768px) {
+    .hero-sub { font-size: 1.125rem; } /* md:text-lg */
+  }
+
+  /* Buttons row */
+  .hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .btn-primary {
+    background: #fff;
+    color: #000;
+    padding: 0.75rem 2rem; /* px-8 py-3 */
+    border-radius: 0.5rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 1rem;
+  }
+
+  .btn-secondary {
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 0.75rem 2rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 1rem;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .btn-secondary:hover {
+    background: #fff;
+    color: #000;
+  }
+
+  /* Right column tag */
+  .hero-tag-col {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    margin-top: 2rem;
+  }
+  @media (min-width: 1024px) {
+    .hero-tag-col {
+      justify-content: flex-end;
+      margin-top: 0;
+    }
+  }
+
+  .hero-tag {
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 0.75rem 1.5rem; /* px-6 py-3 */
+    border-radius: 0.75rem;  /* rounded-xl */
+    font-size: 1.125rem;     /* text-lg */
+    font-weight: 300;
+  }
+  @media (min-width: 768px) {
+    .hero-tag { font-size: 1.25rem; } /* md:text-xl */
+  }
+  @media (min-width: 1024px) {
+    .hero-tag { font-size: 1.5rem; } /* lg:text-2xl */
+  }
+
+  /* Fade-in helper */
+  .fade-in {
+    opacity: 0;
+    transition-property: opacity;
+  }
+  .fade-in.fade-in-visible {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-wrapper">
+
+  <video
+    class="bg-video"
+    src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260403_050628_c4e32401-fab4-4a27-b7a8-6e9291cd5959.mp4"
+    autoplay
+    loop
+    muted
+    playsinline
+  ></video>
+
+  <div class="hero-content">
+
+    <!-- Navbar -->
+    <div class="navbar-outer page-padding">
+      <nav class="navbar liquid-glass">
+        <div class="nav-logo">VEX</div>
+        <ul class="nav-links">
+          <li><a href="/portfolio">Story</a></li>
+          <li><a href="/aura">Investing</a></li>
+          <li><a href="/index">Building</a></li>
+          <li><a href="/echo">Advisory</a></li>
+        </ul>
+        <button class="nav-cta">Start a Chat</button>
+      </nav>
+    </div>
+
+    <!-- Hero body -->
+    <div class="hero-body page-padding">
+      <div class="hero-grid">
+
+        <!-- Left column -->
+        <div class="hero-left">
+          <h1 class="hero-heading" id="animated-heading"></h1>
+
+          <p class="hero-sub fade-in" id="sub-fade" style="transition-duration: 1000ms;">
+            We back visionaries and craft ventures that define what comes next.
+          </p>
+
+          <div class="hero-buttons fade-in" id="buttons-fade" style="transition-duration: 1000ms;">
+            <button class="btn-primary">Start a Chat</button>
+            <button class="btn-secondary liquid-glass">Explore Now</button>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div class="hero-tag-col">
+          <div class="hero-tag liquid-glass fade-in" id="tag-fade" style="transition-duration: 1000ms;">
+            Investing. Building. Advisory.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ---------- FadeIn behavior ----------
+  function fadeIn(elId, delay) {
+    var el = document.getElementById(elId);
+    setTimeout(function () {
+      el.classList.add('fade-in-visible');
+    }, delay);
+  }
+
+  fadeIn('sub-fade', 800);
+  fadeIn('buttons-fade', 1200);
+  fadeIn('tag-fade', 1400);
+
+  // ---------- AnimatedHeading behavior ----------
+  var headingText = "Shaping tomorrow\nwith vision and action.";
+  var lines = headingText.split("\n");
+  var charDelay = 30; // ms
+  var initialDelay = 200; // ms
+  var charTransitionDuration = 500; // ms
+
+  var headingEl = document.getElementById('animated-heading');
+  var spans = []; // flat list of {span, delay}
+
+  lines.forEach(function (line, lineIndex) {
+    var lineDiv = document.createElement('div');
+    lineDiv.className = 'heading-line';
+
+    var chars = line.split('');
+    chars.forEach(function (ch, charIndex) {
+      var span = document.createElement('span');
+      span.className = 'char-span';
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+
+      var delay = (lineIndex * chars.length * charDelay) + (charIndex * charDelay);
+      span.style.transitionDuration = charTransitionDuration + 'ms';
+
+      lineDiv.appendChild(span);
+      spans.push({ span: span, delay: delay });
+    });
+
+    headingEl.appendChild(lineDiv);
+  });
+
+  setTimeout(function () {
+    spans.forEach(function (item) {
+      setTimeout(function () {
+        item.span.classList.add('char-in');
+      }, item.delay);
+    });
+  }, initialDelay);
+</script>
+
+</body>
+</html>

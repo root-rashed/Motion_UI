@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuralKinetics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+  }
+
+  html,body{
+    height:100%;
+    width:100%;
+  }
+
+  body{
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background:#ffffff;
+    color:#000;
+    overflow-x:hidden;
+  }
+
+  .page{
+    position:relative;
+    min-height:100vh;
+    background:#ffffff;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+  }
+
+  /* ============ NAVBAR ============ */
+  .navbar{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px;
+    pointer-events:none;
+
+    opacity:0;
+    transform:translateY(-16px);
+    animation: navIn 0.8s var(--ease) forwards;
+  }
+
+  @keyframes navIn{
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  .navbar > *{
+    pointer-events:auto;
+  }
+
+  .nav-left{
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+
+  .nav-right{
+    display:flex;
+    align-items:center;
+  }
+
+  /* Logo */
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .logo-icon{
+    position:relative;
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+
+  .logo-icon svg{
+    width:18px;
+    height:18px;
+    display:block;
+  }
+
+  .brand-text{
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    white-space:nowrap;
+    display:block;
+  }
+
+  /* Menu button */
+  .menu-btn{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#000;
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    padding:6px 14px 6px 6px;
+    cursor:pointer;
+    font-family:inherit;
+  }
+
+  .menu-btn .circle{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    transition:transform 0.3s var(--ease);
+  }
+
+  .menu-btn:hover .circle{
+    transform:rotate(90deg);
+  }
+
+  .menu-btn .circle svg{
+    stroke:#000;
+  }
+
+  .menu-btn span{
+    font-size:11px;
+    font-weight:500;
+    color:#fff;
+    letter-spacing:0.01em;
+  }
+
+  /* Tags pill (navbar) */
+  .tags-pill{
+    display:none;
+    align-items:center;
+    gap:14px;
+    background:#F4F4F6;
+    border-radius:999px;
+    padding:8px 18px;
+  }
+
+  .tags-pill span{
+    font-size:11px;
+    font-weight:500;
+    color:rgba(0,0,0,0.65);
+    white-space:nowrap;
+  }
+
+  .tags-pill .divider{
+    width:3px;
+    height:3px;
+    border-radius:50%;
+    background:rgba(0,0,0,0.3);
+  }
+
+  /* Right pill */
+  .right-pill{
+    display:none;
+    align-items:center;
+    gap:10px;
+    background:#F4F4F6;
+    border-radius:999px;
+    padding:6px 16px 6px 6px;
+  }
+
+  .right-pill .circle{
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+
+  .right-pill span{
+    font-size:11px;
+    font-weight:500;
+    color:rgba(0,0,0,0.75);
+    white-space:nowrap;
+  }
+
+  /* ============ VIDEO BACKGROUND ============ */
+  .video-stage{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .video-wrap{
+    position:relative;
+    width:80%;
+    height:80%;
+    overflow:hidden;
+
+    opacity:0;
+    transform:scale(1.05);
+    animation: videoIn 1.8s var(--ease) forwards;
+  }
+
+  @keyframes videoIn{
+    to{
+      opacity:1;
+      transform:scale(1);
+    }
+  }
+
+  .video-wrap video{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:block;
+  }
+
+
+  /* ============ FOOTER ============ */
+  .footer-gradient{
+    position:relative;
+    z-index:30;
+    width:100%;
+    background:linear-gradient(to top, #ffffff 0%, rgba(255,255,255,0.8) 50%, transparent 100%);
+    padding:60px 16px 28px;
+
+    opacity:0;
+    transform:translateY(20px);
+    animation: footerIn 1s var(--ease) forwards;
+    animation-delay:0.5s;
+  }
+
+  @keyframes footerIn{
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  .footer-inner{
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+
+  .footer-left{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .subtitle-line{
+    display:flex;
+    align-items:center;
+    gap:8px;
+
+    opacity:0;
+    transform:translateY(16px);
+    animation: subIn 0.8s var(--ease) forwards;
+    animation-delay:0.6s;
+  }
+
+  @keyframes subIn{
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  .dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#000;
+    flex-shrink:0;
+  }
+
+  .subtitle-line span{
+    font-size:13px;
+    color:rgba(0,0,0,0.55);
+    font-weight:400;
+  }
+
+  .headline{
+    font-weight:300;
+    letter-spacing:-0.03em;
+    line-height:1;
+    font-size:clamp(2rem, 8vw, 4.5rem);
+
+    opacity:0;
+    transform:translateY(20px);
+    animation: headIn 0.8s var(--ease) forwards;
+    animation-delay:0.8s;
+  }
+
+  @keyframes headIn{
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  .headline .line-break{
+    display:block;
+  }
+
+  .btn-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+
+    opacity:0;
+    transform:translateY(16px);
+    animation: btnIn 0.8s var(--ease) forwards;
+    animation-delay:1.0s;
+  }
+
+  @keyframes btnIn{
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  .btn{
+    font-family:inherit;
+    font-size:13px;
+    font-weight:500;
+    padding:12px 22px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .btn-primary{
+    background:#000;
+    color:#fff;
+    border:none;
+  }
+
+  .btn-primary:hover{
+    opacity:0.85;
+  }
+
+  .btn-secondary{
+    background:transparent;
+    color:#000;
+    border:1px solid rgba(0,0,0,0.35);
+  }
+
+  .btn-secondary:hover{
+    border-color:rgba(0,0,0,0.6);
+  }
+
+  .footer-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .tag-pill{
+    background:#fff;
+    border:1px solid rgba(0,0,0,0.12);
+    border-radius:999px;
+    padding:8px 16px;
+    font-size:11px;
+    font-weight:500;
+    color:rgba(0,0,0,0.75);
+    white-space:nowrap;
+  }
+
+  /* ============ DESKTOP (768px+) ============ */
+  @media (min-width:768px){
+    .navbar{
+      padding:24px 32px;
+    }
+
+    .brand-text{
+      display:block;
+    }
+
+    .tags-pill{
+      display:flex;
+    }
+
+    .right-pill{
+      display:flex;
+    }
+
+    .menu-btn .circle{
+      width:32px;
+      height:32px;
+    }
+
+    .video-wrap{
+      width:100%;
+      height:100%;
+    }
+
+    .footer-gradient{
+      padding:48px 32px 40px;
+    }
+
+    .footer-inner{
+      flex-direction:row;
+      align-items:flex-end;
+      justify-content:space-between;
+    }
+
+    .headline{
+      font-size:clamp(2.5rem, 5.5vw, 4.5rem);
+    }
+
+    .btn-row{
+      flex-direction:row;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <div class="logo">
+        <span class="logo-icon" role="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </span>
+        <span class="brand-text">NeuralKinetics</span>
+      </div>
+
+      <button class="menu-btn" type="button" aria-label="Open menu">
+        <span class="circle">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </span>
+        <span>Menu</span>
+      </button>
+
+      <div class="tags-pill">
+        <span>Advanced Bionics</span>
+        <span class="divider"></span>
+        <span>Cognitive AI</span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="right-pill">
+        <span class="circle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </span>
+        <span>Adaptive Systems</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACKGROUND VIDEO -->
+  <div class="video-stage">
+    <div class="video-wrap">
+      <video
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_215831_c6a8989c-d716-4d8d-8745-e972a2eec711.mp4"
+        autoplay
+        muted
+        playsinline
+        loop
+      ></video>
+    </div>
+  </div>
+
+
+  
+  .
+  <footer class="footer-gradient">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <div class="subtitle-line">
+          <span class="dot"></span>
+          <span>Best digital banking card 2026</span>
+        </div>
+
+        <h1 class="headline">
+          <span class="line-break">One Card, Zero</span>
+          <span class="line-break">Limits. Worldwide.</span>
+        </h1>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button">See Features</button>
+          <button class="btn btn-secondary" type="button">How It Works</button>
+        </div>
+      </div>
+
+      <div class="footer-right">
+        <span class="tag-pill">Neuromorphic</span>
+        <span class="tag-pill">AGI</span>
+        <span class="tag-pill">Cybernetics</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+
+
+
+<script>
+  // Menu button interaction (placeholder toggle behavior)
+  document.querySelector('.menu-btn').addEventListener('click', function(){
+    this.classList.toggle('active');
+  });
+
+  // Ensure video plays inline on all browsers once loaded
+  var vid = document.querySelector('video');
+  if (vid) {
+    vid.addEventListener('loadeddata', function(){
+      vid.play().catch(function(){ /* autoplay might be blocked, ignore */ });
+    });
+  }
+</script>
+
+</body>
+</html>

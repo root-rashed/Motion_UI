@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aura — Your email. Revitalized.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root{
+  --brand:#3D81E3;
+}
+
+*{box-sizing:border-box;}
+html,body{
+  font-family:'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing:antialiased;
+  margin:0;
+  padding:0;
+  background:#0c0c0c;
+  color:#fff;
+}
+::selection{ background: rgba(61,129,227,0.3); }
+
+img,svg{display:block;}
+button{font-family:inherit;}
+
+.root{
+  position:relative;
+  min-height:100vh;
+  overflow-x:hidden;
+  background:#0c0c0c;
+  color:#fff;
+}
+
+/* fixed bg video */
+.bg-video-wrap{
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+}
+.bg-video-wrap video{
+  width:100%; height:100%; object-fit:cover; pointer-events:none;
+}
+.bg-video-wrap::after{
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(180deg, rgba(12,12,12,0.55) 0%, rgba(12,12,12,0.75) 40%, #0c0c0c 100%);
+}
+
+.guide-line{
+  display:none;
+  pointer-events:none;
+  position:fixed;
+  top:0; bottom:0;
+  width:1px;
+  background:rgba(255,255,255,0.1);
+  z-index:5;
+}
+.guide-left{ left:calc(50% - 36rem); }
+.guide-right{ left:calc(50% + 36rem); }
+@media (min-width:768px){ .guide-line{ display:block; } }
+
+.content{ position:relative; z-index:10; }
+
+.container{
+  max-width:72rem; /* max-w-6xl */
+  margin:0 auto;
+  padding-left:1.5rem;
+  padding-right:1.5rem;
+}
+
+/* ---------- reveal animation helper ---------- */
+.reveal{
+  opacity:0;
+  transform:translateY(20px);
+  transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1);
+}
+.reveal.in{
+  opacity:1;
+  transform:translateY(0);
+}
+@media (prefers-reduced-motion: reduce){
+  .reveal{ transition:none; opacity:1; transform:none; }
+}
+
+/* ---------- navbar ---------- */
+.navbar{
+  padding-top:1.5rem; padding-bottom:1.5rem;
+  display:flex; align-items:center; justify-content:space-between;
+  opacity:0; transform:translateY(-10px);
+  animation: navIn 0.6s ease-out forwards;
+}
+@keyframes navIn{ to{ opacity:1; transform:translateY(0);} }
+
+.nav-links{
+  display:none;
+  gap:2rem;
+}
+@media (min-width:768px){ .nav-links{ display:flex; } }
+.nav-links a{
+  color:rgba(255,255,255,0.7);
+  font-size:0.875rem;
+  font-weight:500;
+  text-decoration:none;
+  transition:color .2s;
+  opacity:0;
+  animation: navLinkIn .5s ease-out forwards;
+}
+.nav-links a:hover{ color:#fff; }
+
+.mobile-menu-btn{
+  display:flex; align-items:center; justify-content:center;
+  width:2.5rem; height:2.5rem; border-radius:9999px;
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.05);
+  color:#fff;
+  cursor:pointer;
+}
+@media (min-width:768px){ .mobile-menu-btn{ display:none; } }
+
+@keyframes navLinkIn{ to{ opacity:1; } }
+
+/* apple button */
+.apple-btn{
+  display:none;
+}
+@media (min-width:768px){ .apple-btn.desktop-only{ display:inline-flex; } }
+
+.apple-btn{
+  align-items:center; justify-content:center; gap:0.5rem;
+  border-radius:9999px;
+  background:#fff; color:#000;
+  font-weight:500; font-size:0.875rem;
+  padding:0.75rem 1.25rem;
+  border:none; cursor:pointer;
+  transition:all .2s;
+  text-decoration:none;
+}
+.apple-btn:hover{ background:rgba(255,255,255,0.9); }
+.apple-btn:active{ transform:scale(0.98); }
+.apple-btn.full{ width:100%; }
+.apple-btn .chev{ transition: transform .2s; }
+.apple-btn:hover .chev{ transform:translateX(1px); }
+
+/* ---------- hero ---------- */
+.hero{
+  padding-top:4rem; padding-bottom:5rem;
+  text-align:center;
+  display:flex; flex-direction:column; align-items:center;
+}
+@media (min-width:768px){ .hero{ padding-top:7rem; } }
+
+.hero h1{
+  font-size:2.25rem;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  line-height:0.9;
+  margin:0;
+  opacity:0; transform:translateY(16px);
+  animation: heroIn 0.8s cubic-bezier(.22,1,.36,1) 0.3s forwards;
+}
+@keyframes heroIn{ to{ opacity:1; transform:translateY(0);} }
+
+@media (min-width:768px){ .hero h1{ font-size:4.5rem; } }
+
+.hero h1 .line2{
+  display:block;
+  background-image:linear-gradient(to right, #091020 0%, #0B2551 12.5%, #A4F4FD 32.5%, #00d2ff 50%, #0B2551 67.5%, #091020 87.5%, #091020 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent; -webkit-text-fill-color:transparent;
+  filter:url(#c3-noise);
+  animation: shiny 6s linear infinite;
+}
+@keyframes shiny{ 0%{ background-position:-200% center; } 100%{ background-position:200% center; } }
+
+.hero p{
+  margin-top:2rem;
+  color:rgba(255,255,255,0.6);
+  max-width:28rem;
+  font-size:1rem;
+  line-height:1.5;
+  opacity:0; transform:translateY(16px);
+  animation: heroIn 0.8s cubic-bezier(.22,1,.36,1) 0.5s forwards;
+}
+
+.hero-cta{
+  margin-top:2.5rem;
+  display:flex; flex-direction:column; align-items:center; gap:0.75rem;
+  opacity:0; transform:translateY(16px);
+  animation: heroIn 0.8s cubic-bezier(.22,1,.36,1) 0.7s forwards;
+}
+.hero-cta .apple-btn{ display:inline-flex; }
+.hero-cta small{ color:rgba(255,255,255,0.4); font-size:0.75rem; }
+
+/* ---------- menu bar strip ---------- */
+.menubar{
+  width:100%;
+  height:2.5rem;
+  background:rgba(0,0,0,0.4);
+  backdrop-filter:blur(12px);
+  border-top:1px solid rgba(255,255,255,0.1);
+  border-bottom:1px solid rgba(255,255,255,0.1);
+  opacity:0; transform:translateY(-6px);
+  animation: heroIn 0.6s ease-out 0.9s forwards;
+}
+.menubar-inner{
+  height:100%;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:0.75rem;
+}
+.menubar-left{ display:flex; align-items:center; gap:1rem; }
+.menubar-brand{ display:flex; align-items:center; gap:0.375rem; font-weight:700; }
+.menubar-items{ display:flex; align-items:center; gap:1rem; color:rgba(255,255,255,0.6); }
+.menubar-items span:nth-child(n+4){ display:none; }
+.menubar-items span:nth-child(-n+3){ display:inline; }
+@media (min-width:640px){ .menubar-items span:nth-child(4){ display:inline; } }
+@media (min-width:768px){ .menubar-items span:nth-child(n+4){ display:inline; } }
+.menubar-right{ display:flex; align-items:center; gap:0.5rem; color:rgba(255,255,255,0.6); }
+
+/* ---------- inbox mockup ---------- */
+.inbox-section{ padding-top:4rem; padding-bottom:4rem; }
+@media (min-width:768px){ .inbox-section{ padding-top:6rem; padding-bottom:6rem; } }
+
+.inbox-outer{
+  position:relative;
+  border-radius:1rem;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(14,16,20,0.9);
+  backdrop-filter:blur(24px);
+  opacity:0; transform:translateY(40px);
+  transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1);
+}
+.inbox-outer.in{ opacity:1; transform:translateY(0); }
+
+.inbox-titlebar{
+  height:2.75rem;
+  display:flex; align-items:center; position:relative;
+  padding:0 1rem;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  background:rgba(0,0,0,0.2);
+}
+.traffic{ display:flex; gap:0.5rem; }
+.traffic span{ width:0.75rem; height:0.75rem; border-radius:9999px; display:inline-block; }
+.inbox-titlebar .label{
+  position:absolute; left:50%; transform:translateX(-50%);
+  font-size:0.75rem; color:rgba(255,255,255,0.5);
+}
+
+.inbox-body{
+  display:grid;
+  grid-template-columns: repeat(12,1fr);
+  height:520px;
+}
+@media (max-width:900px){
+  .inbox-body{ height:auto; grid-template-columns:1fr; }
+}
+
+.inbox-sidebar{
+  grid-column:span 3 / span 3;
+  border-right:1px solid rgba(255,255,255,0.08);
+  background:rgba(0,0,0,0.3);
+  padding:1rem;
+  overflow-y:auto;
+}
+.compose-btn{
+  width:100%;
+  display:flex; align-items:center; justify-content:center; gap:0.4rem;
+  border-radius:0.5rem;
+  background:#fff; color:#000;
+  font-size:0.75rem; font-weight:600;
+  padding:0.5rem 0.75rem;
+  border:none; cursor:pointer;
+  margin-bottom:1.25rem;
+}
+.sidebar-nav{ display:flex; flex-direction:column; gap:0.25rem; margin-bottom:1.5rem; }
+.sidebar-item{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0.45rem 0.5rem; border-radius:0.5rem;
+  font-size:0.8rem; color:rgba(255,255,255,0.6);
+  cursor:default;
+}
+.sidebar-item .left{ display:flex; align-items:center; gap:0.6rem; }
+.sidebar-item.active{ background:rgba(255,255,255,0.1); color:#fff; }
+.sidebar-item:hover:not(.active){ background:rgba(255,255,255,0.05); }
+.sidebar-item .count{ font-size:0.7rem; color:rgba(255,255,255,0.4); }
+.sidebar-item.active .count{ color:rgba(255,255,255,0.7); }
+
+.labels-title{
+  text-transform:uppercase; letter-spacing:0.08em;
+  font-size:0.65rem; color:rgba(255,255,255,0.35);
+  margin-bottom:0.6rem;
+}
+.label-row{ display:flex; align-items:center; gap:0.6rem; font-size:0.8rem; color:rgba(255,255,255,0.7); padding:0.3rem 0.5rem; }
+.dot{ width:0.5rem; height:0.5rem; border-radius:9999px; flex-shrink:0; }
+
+.inbox-list{
+  grid-column:span 4 / span 4;
+  border-right:1px solid rgba(255,255,255,0.08);
+  overflow-y:auto;
+}
+.list-search{
+  display:flex; align-items:center; gap:0.5rem;
+  padding:0.75rem 1rem;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  color:rgba(255,255,255,0.4);
+  font-size:0.8rem;
+}
+.msg-item{
+  padding:0.75rem 1rem;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  cursor:default;
+}
+.msg-item.active{ background:rgba(255,255,255,0.06); }
+.msg-item .top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:0.2rem; }
+.msg-item .sender{ font-size:0.8rem; font-weight:600; color:#fff; display:flex; align-items:center; gap:0.4rem; }
+.msg-item.unread .sender::before{
+  content:''; width:0.4rem; height:0.4rem; border-radius:9999px; background:#00d2ff; display:inline-block;
+}
+.msg-item .time{ font-size:0.7rem; color:rgba(255,255,255,0.35); flex-shrink:0; }
+.msg-item .subject{ font-size:0.78rem; color:rgba(255,255,255,0.75); margin-bottom:0.15rem; }
+.msg-item .preview{ font-size:0.72rem; color:rgba(255,255,255,0.4); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.inbox-reader{
+  grid-column:span 5 / span 5;
+  display:flex; flex-direction:column;
+  overflow-y:auto;
+}
+.reader-toolbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0.6rem 1rem;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.reader-toolbar .left{ display:flex; gap:0.25rem; }
+.icon-btn{
+  width:1.75rem; height:1.75rem; border-radius:0.375rem;
+  display:flex; align-items:center; justify-content:center;
+  color:rgba(255,255,255,0.6);
+  background:transparent; border:none; cursor:pointer;
+}
+.icon-btn:hover{ background:rgba(255,255,255,0.05); color:#fff; }
+
+.reader-header{ padding:1.25rem 1.25rem 0.75rem; border-bottom:1px solid rgba(255,255,255,0.08); }
+.reader-header h3{ font-size:1.05rem; font-weight:600; margin:0 0 0.75rem; }
+.reader-sender{ display:flex; align-items:center; gap:0.6rem; }
+.avatar{
+  width:1.75rem; height:1.75rem; border-radius:9999px;
+  background:linear-gradient(135deg, #00d2ff, #0B2551);
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.7rem; font-weight:700; color:#fff; flex-shrink:0;
+}
+.reader-sender .meta{ font-size:0.78rem; }
+.reader-sender .meta .name{ font-weight:600; color:#fff; }
+.reader-sender .meta .sub{ color:rgba(255,255,255,0.4); }
+.tag-pill{
+  margin-left:auto;
+  font-size:0.68rem; color:rgba(255,255,255,0.6);
+  border:1px solid rgba(255,255,255,0.12);
+  padding:0.2rem 0.6rem; border-radius:9999px;
+}
+
+.reader-body{ padding:1.25rem; font-size:0.85rem; line-height:1.65; color:rgba(255,255,255,0.75); }
+.summary-card{
+  display:flex; gap:0.6rem;
+  padding:0.85rem;
+  border-radius:0.75rem;
+  margin-bottom:1.25rem;
+}
+.summary-card .icon{ color:#A4F4FD; flex-shrink:0; }
+.summary-card .title{ font-size:0.75rem; font-weight:700; color:#fff; margin-bottom:0.25rem; }
+.summary-card .text{ font-size:0.78rem; color:rgba(255,255,255,0.6); line-height:1.5; }
+
+.reader-body p{ margin:0 0 1rem; }
+.reader-body p.sign{ color:rgba(255,255,255,0.5); }
+
+.attachment{
+  display:inline-flex; align-items:center; gap:0.4rem;
+  font-size:0.75rem; color:rgba(255,255,255,0.6);
+  border:1px solid rgba(255,255,255,0.1);
+  padding:0.4rem 0.7rem; border-radius:0.5rem;
+}
+
+/* ---------- feature triage ---------- */
+.triage-section{ padding-top:5rem; padding-bottom:5rem; }
+@media (min-width:768px){ .triage-section{ padding-top:7rem; padding-bottom:7rem; } }
+.triage-grid{ display:grid; gap:2.5rem; align-items:start; }
+@media (min-width:768px){ .triage-grid{ grid-template-columns:1fr 1fr; gap:4rem; } }
+
+.eyebrow{ display:inline-flex; align-items:center; gap:0.5rem; font-size:0.8rem; color:rgba(255,255,255,0.6); }
+.eyebrow .bulb{ width:0.375rem; height:0.375rem; border-radius:9999px; background:#fff; }
+.eyebrow .tag{
+  padding:0.15rem 0.55rem; border-radius:9999px;
+  border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.5);
+  font-size:0.7rem; margin-left:0.4rem;
+}
+
+.triage-grid h2{
+  margin-top:1.25rem;
+  font-size:1.9rem; font-weight:600; letter-spacing:-0.02em; line-height:1.02;
+}
+@media (min-width:768px){ .triage-grid h2{ font-size:3rem; } }
+
+.triage-grid > div:first-child p{
+  margin-top:1.5rem; color:rgba(255,255,255,0.6); font-size:1rem; line-height:1.6; max-width:28rem;
+}
+.chip-row{ display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1.5rem; }
+.chip{
+  font-size:0.75rem; color:rgba(255,255,255,0.7);
+  padding:0.4rem 0.85rem; border-radius:9999px;
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.03);
+}
+
+.triage-card{ border-radius:1rem; padding:1.25rem; }
+.triage-card > .eyebrow{ margin-bottom:1rem; color:rgba(255,255,255,0.5); font-size:0.75rem; }
+.triage-sub{
+  border-radius:0.6rem; padding:0.75rem; margin-bottom:0.75rem;
+}
+.triage-sub:last-child{ margin-bottom:0; }
+.triage-sub .head{ display:flex; align-items:center; gap:0.5rem; font-size:0.8rem; font-weight:600; margin-bottom:0.5rem; }
+.triage-sub .head .swatch{ width:0.5rem; height:0.5rem; border-radius:9999px; }
+.triage-sub .items{ font-size:0.75rem; color:rgba(255,255,255,0.5); line-height:1.7; }
+
+/* ---------- liquid glass ---------- */
+.liquid-glass{
+  background: rgba(255,255,255,0.01);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(4px);
+  border:none;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+  position:relative;
+  overflow:hidden;
+}
+.liquid-glass::before{
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  padding:1.4px;
+  background:linear-gradient(180deg,
+    rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+    rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+    rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events:none;
+}
+
+/* ---------- logo cloud ---------- */
+.logocloud{ padding-top:4rem; padding-bottom:4rem; }
+@media (min-width:768px){ .logocloud{ padding-top:5rem; padding-bottom:5rem; } }
+.logocloud-kicker{ text-align:center; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.15em; color:rgba(255,255,255,0.4); }
+.logocloud-grid{
+  margin-top:2.5rem; display:grid; grid-template-columns:repeat(2,1fr); gap:1.5rem; text-align:center;
+}
+@media (min-width:640px){ .logocloud-grid{ grid-template-columns:repeat(4,1fr); } }
+@media (min-width:1024px){ .logocloud-grid{ grid-template-columns:repeat(8,1fr); } }
+.logocloud-grid span{
+  font-size:0.9rem; font-weight:600; letter-spacing:-0.02em; color:rgba(255,255,255,0.5);
+  transition:color .2s;
+}
+.logocloud-grid span:hover{ color:#fff; }
+
+/* ---------- testimonials ---------- */
+.testimonials{ padding-top:5rem; padding-bottom:5rem; border-top:1px solid rgba(255,255,255,0.1); }
+@media (min-width:768px){ .testimonials{ padding-top:7rem; padding-bottom:7rem; } }
+.testi-grid{ display:grid; gap:1.5rem; grid-template-columns:1fr; }
+@media (min-width:768px){ .testi-grid{ grid-template-columns:repeat(3,1fr); } }
+.testi-card{ border-radius:1rem; padding:1.5rem; }
+.testi-card blockquote{ margin:0; font-size:0.9rem; color:rgba(255,255,255,0.8); line-height:1.6; }
+.testi-card figcaption{ margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.1); }
+.testi-card .name{ font-size:0.85rem; font-weight:600; }
+.testi-card .role{ font-size:0.75rem; color:rgba(255,255,255,0.5); }
+.testi-card .company{ font-size:0.75rem; color:#fff; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-top:0.15rem; }
+
+/* ---------- pricing (custom css classes per spec) ---------- */
+.c3-pricing-section{ position:relative; padding:40px 20px 80px; display:flex; flex-direction:column; align-items:center; overflow-x:hidden; }
+.c3-watermark-container{ position:relative; width:100%; max-width:1100px; text-align:center; margin-top:40px; z-index:2; }
+.c3-watermark-main{ font-size:9rem; font-weight:800; line-height:0.9; letter-spacing:-0.05em; filter:url(#c3-noise); display:flex; flex-direction:column; align-items:center; }
+.c3-watermark-line-1{ color:#fff; }
+.c3-watermark-line-2{ background:linear-gradient(to right, #091020 0%, #0B2551 25%, #A4F4FD 65%, #00d2ff 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+.c3-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; width:100%; max-width:1100px; margin-top:60px; transform:translateX(20px); position:relative; z-index:3; }
+.c3-card{ background:linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.4)); backdrop-filter:blur(14px) brightness(0.91); border:1px solid rgba(255,255,255,1); border-radius:44px; padding:50px 24px; min-height:580px; display:flex; flex-direction:column; transition:all 0.6s cubic-bezier(.22,1,.36,1); overflow:hidden; position:relative; }
+.c3-card::before{ content:''; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 50%); pointer-events:none; }
+.c3-card:hover{ background:rgba(15,15,15,0.6); border-color:rgba(34,211,238,0.7); transform:translateY(-12px) scale(1.01); }
+.c3-card-pro{ background:linear-gradient(135deg, rgba(0,0,0,0.85), rgba(0,0,0,0.55)); }
+.c3-tier-small{ font-size:1.1rem; font-weight:400; color:rgba(255,255,255,0.6); }
+.c3-tier-large{ font-size:2.8rem; font-weight:500; letter-spacing:-0.02em; color:#fff; margin-top:8px; }
+.c3-desc{ font-size:0.88rem; color:rgba(255,255,255,0.45); min-height:3.2em; margin-top:16px; margin-bottom:40px; line-height:1.5; }
+.c3-list{ list-style:none; margin:0; padding:0; flex:1; }
+.c3-list li{ display:flex; align-items:flex-start; gap:14px; font-size:0.92rem; color:rgba(255,255,255,0.8); margin-bottom:18px; line-height:1.4; }
+.c3-check{ width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.15); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.c3-btn{ background:#fff; color:#000; padding:10px 32px; border-radius:100px; font-weight:600; font-size:0.88rem; margin-top:auto; border:none; cursor:pointer; align-self:center; transition:all 0.3s cubic-bezier(.22,1,.36,1); }
+.c3-btn:hover{ background:#f5f5f5; transform:scale(1.02); box-shadow:0 8px 24px rgba(255,255,255,0.15); }
+.c3-toggle-wrap{ display:flex; align-items:center; justify-content:flex-end; gap:12px; width:100%; max-width:1100px; margin-top:32px; padding-right:20px; }
+.c3-toggle-label{ font-size:0.85rem; color:rgba(255,255,255,0.7); }
+.c3-toggle{ width:52px; height:28px; background:#fff; border-radius:100px; position:relative; cursor:pointer; border:none; transition:background 0.3s cubic-bezier(.4,0,.2,1); padding:0; }
+.c3-toggle-knob{ width:20px; height:20px; background:#000; border-radius:50%; position:absolute; top:4px; left:4px; transition:all 0.3s cubic-bezier(.4,0,.2,1); }
+.c3-toggle.active{ background:rgba(255,255,255,0.2); }
+.c3-toggle.active .c3-toggle-knob{ transform:translateX(24px); background:#fff; }
+
+@media (max-width:1024px){
+  .c3-watermark-main{ font-size:3.5rem; filter:none; }
+  .c3-watermark-line-2{ background:none; -webkit-text-fill-color:#00d2ff; color:#00d2ff; }
+  .c3-grid{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; transform:none; width:100vw; padding:0 20px; gap:16px; scrollbar-width:none; margin-left:calc(50% - 50vw); }
+  .c3-card{ flex:0 0 320px; scroll-snap-align:center; }
+  .c3-grid::-webkit-scrollbar{ display:none; }
+  .c3-toggle-wrap{ justify-content:center; padding-right:0; }
+}
+
+/* ---------- final CTA ---------- */
+.finalcta-section{ padding-top:5rem; padding-bottom:5rem; }
+@media (min-width:768px){ .finalcta-section{ padding-top:8rem; padding-bottom:8rem; } }
+.finalcta-card{
+  position:relative; overflow:hidden; border-radius:1.5rem;
+  padding:4rem 2rem; text-align:center;
+}
+@media (min-width:768px){ .finalcta-card{ padding:6rem 2rem; } }
+.finalcta-glow{
+  position:absolute; inset:0; pointer-events:none; opacity:0.3;
+  background: radial-gradient(600px circle at 50% 0%, rgba(255,255,255,0.15), transparent 70%);
+}
+.finalcta-card h2{
+  position:relative; z-index:1;
+  font-size:2.25rem; font-weight:600; letter-spacing:-0.02em; line-height:1.02; margin:0;
+}
+@media (min-width:768px){ .finalcta-card h2{ font-size:3.75rem; } }
+.finalcta-card p{
+  position:relative; z-index:1;
+  margin-top:1.5rem; color:rgba(255,255,255,0.6); max-width:28rem; margin-left:auto; margin-right:auto;
+  font-size:0.9rem; line-height:1.6;
+}
+.finalcta-buttons{
+  position:relative; z-index:1;
+  margin-top:2.5rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1rem;
+}
+.ghost-btn{
+  display:inline-flex; align-items:center; gap:0.4rem;
+  border-radius:9999px; border:1px solid rgba(255,255,255,0.15);
+  color:#fff; font-size:0.875rem; font-weight:500;
+  padding:0.75rem 1.25rem; background:transparent; cursor:pointer;
+  text-decoration:none;
+  transition:background .2s;
+}
+.ghost-btn:hover{ background:rgba(255,255,255,0.05); }
+
+/* footer spacing */
+footer{ height:2rem; }
+
+.icon{ display:inline-block; vertical-align:middle; }
+</style>
+</head>
+<body>
+
+<!-- global noise filter for headline -->
+<svg width="0" height="0" style="position:absolute">
+  <filter id="c3-noise">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0" />
+    <feComposite in2="SourceGraphic" operator="in" result="noise" />
+    <feBlend in="SourceGraphic" in2="noise" mode="multiply" />
+  </filter>
+</svg>
+
+<div class="root">
+
+  <div class="bg-video-wrap">
+    <video autoplay loop muted playsinline
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_064122_c4750c0e-7476-4b44-94a2-a85a65c63bf2.mp4"></video>
+  </div>
+
+  <div class="guide-line guide-left"></div>
+  <div class="guide-line guide-right"></div>
+
+  <div class="content">
+
+    <!-- NAVBAR -->
+    <div class="container">
+      <nav class="navbar">
+        <div id="logoMarkSlot"></div>
+        <div class="nav-links" id="navLinks"></div>
+        <button class="apple-btn desktop-only" id="navAppleBtn">
+          <span id="navAppleLogo"></span>
+          <span>Download Aura</span>
+          <span class="chev"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></span>
+        </button>
+        <button class="mobile-menu-btn" aria-label="Open menu">
+          <i data-lucide="menu" style="width:18px;height:18px;"></i>
+        </button>
+      </nav>
+    </div>
+
+    <!-- HERO -->
+    <div class="container">
+      <section class="hero">
+        <h1>
+          Your email.
+          <span class="line2">Revitalized</span>
+        </h1>
+        <p>Aura is the premier inbox platform for the current era. It leverages powerful AI to organize, prioritize, and refine your messages into total clarity.</p>
+        <div class="hero-cta">
+          <button class="apple-btn">
+            <span id="heroAppleLogo"></span>
+            <span>Download Aura</span>
+            <span class="chev"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></span>
+          </button>
+          <small>Download for Intel / Apple Silicon</small>
+        </div>
+      </section>
+    </div>
+
+    <!-- MENU BAR STRIP -->
+    <div class="menubar">
+      <div class="container menubar-inner">
+        <div class="menubar-left">
+          <div class="menubar-brand">
+            <span id="menubarAppleLogo"></span>
+            <span>Aura</span>
+          </div>
+          <div class="menubar-items">
+            <span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span>
+          </div>
+        </div>
+        <div class="menubar-right">
+          <i data-lucide="search" style="width:14px;height:14px;"></i>
+          <span>Wed May 6 1:09 PM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- INBOX MOCKUP -->
+    <div class="container">
+      <section class="inbox-section">
+        <div class="inbox-outer" id="inboxOuter">
+          <div class="inbox-titlebar">
+            <div class="traffic">
+              <span style="background:#ff5f57;"></span>
+              <span style="background:#febc2e;"></span>
+              <span style="background:#28c840;"></span>
+            </div>
+            <div class="label">Aura — Inbox</div>
+          </div>
+
+          <div class="inbox-body">
+            <!-- sidebar -->
+            <div class="inbox-sidebar">
+              <button class="compose-btn">
+                <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+                Compose with Aura
+              </button>
+              <div class="sidebar-nav">
+                <div class="sidebar-item active">
+                  <span class="left"><i data-lucide="inbox" style="width:14px;height:14px;"></i> Inbox</span>
+                  <span class="count">12</span>
+                </div>
+                <div class="sidebar-item">
+                  <span class="left"><i data-lucide="star" style="width:14px;height:14px;"></i> Starred</span>
+                  <span class="count">3</span>
+                </div>
+                <div class="sidebar-item">
+                  <span class="left"><i data-lucide="send" style="width:14px;height:14px;"></i> Sent</span>
+                </div>
+                <div class="sidebar-item">
+                  <span class="left"><i data-lucide="file-text" style="width:14px;height:14px;"></i> Drafts</span>
+                  <span class="count">2</span>
+                </div>
+                <div class="sidebar-item">
+                  <span class="left"><i data-lucide="archive" style="width:14px;height:14px;"></i> Archive</span>
+                </div>
+                <div class="sidebar-item">
+                  <span class="left"><i data-lucide="trash-2" style="width:14px;height:14px;"></i> Trash</span>
+                </div>
+              </div>
+              <div class="labels-title">Labels</div>
+              <div class="label-row"><span class="dot" style="background:#00d2ff;"></span> Work</div>
+              <div class="label-row"><span class="dot" style="background:#A4F4FD;"></span> Personal</div>
+              <div class="label-row"><span class="dot" style="background:#f59e0b;"></span> Travel</div>
+              <div class="label-row"><span class="dot" style="background:#10b981;"></span> Finance</div>
+            </div>
+
+            <!-- list -->
+            <div class="inbox-list" id="msgList"></div>
+
+            <!-- reader -->
+            <div class="inbox-reader">
+              <div class="reader-toolbar">
+                <div class="left">
+                  <button class="icon-btn"><i data-lucide="reply" style="width:15px;height:15px;"></i></button>
+                  <button class="icon-btn"><i data-lucide="forward" style="width:15px;height:15px;"></i></button>
+                  <button class="icon-btn"><i data-lucide="archive" style="width:15px;height:15px;"></i></button>
+                  <button class="icon-btn"><i data-lucide="trash-2" style="width:15px;height:15px;"></i></button>
+                </div>
+                <button class="icon-btn"><i data-lucide="more-horizontal" style="width:15px;height:15px;"></i></button>
+              </div>
+              <div class="reader-header">
+                <h3>Weekly product digest</h3>
+                <div class="reader-sender">
+                  <div class="avatar">L</div>
+                  <div class="meta">
+                    <div class="name">Linear</div>
+                    <div class="sub">to me · 9:41 AM</div>
+                  </div>
+                  <div class="tag-pill">Work</div>
+                </div>
+              </div>
+              <div class="reader-body">
+                <div class="summary-card liquid-glass">
+                  <div class="icon"><i data-lucide="sparkles" style="width:16px;height:16px;"></i></div>
+                  <div>
+                    <div class="title">Summary by Aura</div>
+                    <div class="text">Your team closed 23 issues, merged 14 PRs, and shipped 2 features. Top contributor: Marcus. No action needed.</div>
+                  </div>
+                </div>
+                <p>Hi team,</p>
+                <p>Here is your weekly digest of everything happening across your projects. This was a strong week with significant progress on the Q3 roadmap.</p>
+                <p>Twenty-three issues were closed, fourteen pull requests were merged, and two customer-facing features went out. The velocity trend continues to climb.</p>
+                <p>Let me know if you would like a deeper breakdown by project or contributor.</p>
+                <p class="sign">— The Linear team</p>
+                <div class="attachment">
+                  <i data-lucide="paperclip" style="width:13px;height:13px;"></i>
+                  digest-may-6.pdf
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FEATURE TRIAGE -->
+    <div class="container">
+      <section class="triage-section">
+        <div class="triage-grid">
+          <div class="reveal" id="triageLeft">
+            <div class="eyebrow">
+              <span class="bulb"></span> Triage
+              <span class="tag">AI-native</span>
+            </div>
+            <h2>Clear your inbox<br/>in a single pass.</h2>
+            <p>Aura reads every message, understands intent, and routes the noise away from the signal. Focus on what moves your day forward — the rest handles itself.</p>
+            <div class="chip-row">
+              <span class="chip">Auto-categorize</span>
+              <span class="chip">Snooze for later</span>
+              <span class="chip">Silent newsletters</span>
+              <span class="chip">One-tap unsubscribe</span>
+            </div>
+          </div>
+
+          <div class="triage-card liquid-glass reveal" id="triageRight">
+            <div class="eyebrow">Today · 42 messages triaged</div>
+
+            <div class="triage-sub liquid-glass">
+              <div class="head"><span class="swatch" style="background:#ffffff;"></span> Priority <span style="color:rgba(255,255,255,0.4);font-weight:400;">(4)</span></div>
+              <div class="items">Sophia Chen — Q3 review<br/>David Lim — contract signoff</div>
+            </div>
+            <div class="triage-sub liquid-glass">
+              <div class="head"><span class="swatch" style="background:#e5e5e5;"></span> Follow-up <span style="color:rgba(255,255,255,0.4);font-weight:400;">(7)</span></div>
+              <div class="items">Marcus — design review<br/>Figma — comment thread</div>
+            </div>
+            <div class="triage-sub liquid-glass">
+              <div class="head"><span class="swatch" style="background:#a3a3a3;"></span> Updates <span style="color:rgba(255,255,255,0.4);font-weight:400;">(18)</span></div>
+              <div class="items">Vercel — deploy ready<br/>GitHub — PR #482 merged</div>
+            </div>
+            <div class="triage-sub liquid-glass">
+              <div class="head"><span class="swatch" style="background:#525252;"></span> Archived <span style="color:rgba(255,255,255,0.4);font-weight:400;">(13)</span></div>
+              <div class="items">Stripe payout · Newsletter · Receipts</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- LOGO CLOUD -->
+    <div class="container">
+      <section class="logocloud">
+        <div class="logocloud-kicker">Trusted by the world's most thoughtful teams</div>
+        <div class="logocloud-grid" id="logoCloudGrid"></div>
+      </section>
+    </div>
+
+    <!-- TESTIMONIALS -->
+    <div class="container">
+      <section class="testimonials">
+        <div class="testi-grid">
+          <figure class="testi-card liquid-glass reveal">
+            <blockquote>"Aura gave our leadership team four hours of their week back. It reads like email from the future."</blockquote>
+            <figcaption>
+              <div class="name">Parker Wilf</div>
+              <div class="role">Group Product Manager</div>
+              <div class="company">Mercury</div>
+            </figcaption>
+          </figure>
+          <figure class="testi-card liquid-glass reveal">
+            <blockquote>"The command palette alone has changed how I process messages. I can't imagine going back to a traditional client."</blockquote>
+            <figcaption>
+              <div class="name">Andrew von Rosenbach</div>
+              <div class="role">Senior Engineering Program Manager</div>
+              <div class="company">Cohere</div>
+            </figcaption>
+          </figure>
+          <figure class="testi-card liquid-glass reveal">
+            <blockquote>"Triage that actually understands context. Our team stopped dreading Monday morning inboxes."</blockquote>
+            <figcaption>
+              <div class="name">Mathies Christensen</div>
+              <div class="role">Engineering Manager</div>
+              <div class="company">Lunar</div>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+
+    <!-- PRICING -->
+    <section class="c3-pricing-section">
+      <svg width="0" height="0" style="position:absolute">
+        <filter id="c3-noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" stitchTiles="stitch" />
+          <feComponentTransfer><feFuncA type="linear" slope="0.075" /></feComponentTransfer>
+          <feComposite in2="SourceGraphic" operator="in" result="noise" />
+          <feBlend in="SourceGraphic" in2="noise" mode="overlay" />
+        </filter>
+      </svg>
+
+      <div class="c3-watermark-container">
+        <div class="c3-watermark-main">
+          <span class="c3-watermark-line-1">Your email.</span>
+          <span class="c3-watermark-line-2">Revitalized</span>
+        </div>
+      </div>
+
+      <div class="c3-grid" id="pricingGrid"></div>
+
+      <div class="c3-toggle-wrap">
+        <span class="c3-toggle-label">Yearly</span>
+        <button class="c3-toggle" id="pricingToggle" aria-label="Toggle yearly pricing">
+          <span class="c3-toggle-knob"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <div class="container">
+      <section class="finalcta-section">
+        <div class="finalcta-card liquid-glass reveal">
+          <div class="finalcta-glow"></div>
+          <h2>Close the tabs.<br/>Open your day.</h2>
+          <p>Join thousands of builders, founders, and operators who treat email like a tool — not an obligation.</p>
+          <div class="finalcta-buttons">
+            <button class="apple-btn">
+              <span id="ctaAppleLogo"></span>
+              <span>Download Aura</span>
+              <span class="chev"><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></span>
+            </button>
+            <button class="ghost-btn">
+              Talk to sales
+              <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer></footer>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+// ---------- inline SVG marks ----------
+const APPLE_PATH = "M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z";
+function appleLogoSVG(size){
+  return `<svg viewBox="0 0 384 512" width="${size}" height="${size}" fill="currentColor"><path d="${APPLE_PATH}"/></svg>`;
+}
+const LOGOMARK_PATH = "M 0 128 C 70.692 128 128 185.308 128 256 L 64 256 C 64 220.654 35.346 192 0 192 Z M 256 192 C 220.654 192 192 220.654 192 256 L 128 256 C 128 185.308 185.308 128 256 128 Z M 128 0 C 128 70.692 70.692 128 0 128 L 0 64 C 35.346 64 64 35.346 64 0 Z M 192 0 C 192 35.346 220.654 64 256 64 L 256 128 C 185.308 128 128 70.692 128 0 Z";
+function logoMarkSVG(size){
+  return `<svg viewBox="0 0 256 256" width="${size}" height="${size}" fill="white"><path d="${LOGOMARK_PATH}"/></svg>`;
+}
+
+document.getElementById('logoMarkSlot').innerHTML = logoMarkSVG(32);
+document.getElementById('navAppleLogo').innerHTML = appleLogoSVG(16);
+document.getElementById('heroAppleLogo').innerHTML = appleLogoSVG(16);
+document.getElementById('menubarAppleLogo').innerHTML = appleLogoSVG(14);
+document.getElementById('ctaAppleLogo').innerHTML = appleLogoSVG(16);
+
+// nav links with stagger
+const navLinksData = ['Solutions','Pricing','Blog','Documentation','Careers'];
+const navLinksEl = document.getElementById('navLinks');
+navLinksData.forEach((label, i) => {
+  const a = document.createElement('a');
+  a.href = '#';
+  a.textContent = label;
+  a.style.animationDelay = (0.1 + i*0.05) + 's';
+  navLinksEl.appendChild(a);
+});
+
+// message list
+const messages = [
+  { sender:'Linear', subject:'Weekly product digest', preview:"Your team shipped 23 issues this week...", time:'9:41 AM', unread:true, active:true },
+  { sender:'Sophia Chen', subject:'Re: Q3 roadmap review', preview:"Thanks for sending the deck over. I had a few thoughts...", time:'8:12 AM', unread:true, active:false },
+  { sender:'Figma', subject:'Marcus commented on your file', preview:"Love the new direction on the landing hero.", time:'Yesterday', unread:false, active:false },
+  { sender:'Stripe', subject:'Payout of $12,480.00 sent', preview:"Your payout is on its way to your bank...", time:'Yesterday', unread:false, active:false },
+  { sender:'Vercel', subject:'Deployment ready for aura-web', preview:"Preview is live at aura-web-g3f.vercel.app", time:'Mon', unread:false, active:false },
+  { sender:'GitHub', subject:'[aura/core] PR #482 approved', preview:"david-lim approved your pull request.", time:'Mon', unread:false, active:false },
+];
+const msgListEl = document.getElementById('msgList');
+msgListEl.innerHTML = `<div class="list-search"><i data-lucide="search" style="width:14px;height:14px;"></i> Search mail</div>` +
+  messages.map(m => `
+    <div class="msg-item ${m.unread ? 'unread' : ''} ${m.active ? 'active' : ''}">
+      <div class="top">
+        <span class="sender">${m.sender}</span>
+        <span class="time">${m.time}</span>
+      </div>
+      <div class="subject">${m.subject}</div>
+      <div class="preview">${m.preview}</div>
+    </div>
+  `).join('');
+
+// logo cloud
+const logos = ['Linear','Vercel','Figma','Stripe','Ramp','Notion','Loom','Arc'];
+const logoCloudGrid = document.getElementById('logoCloudGrid');
+logos.forEach((name, i) => {
+  const span = document.createElement('span');
+  span.textContent = name;
+  span.classList.add('reveal');
+  span.style.transitionDelay = (i * 0.05) + 's';
+  logoCloudGrid.appendChild(span);
+});
+
+// pricing
+const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const plans = [
+  {
+    tier:'Free', priceM:'Free', priceY:'Free',
+    desc:'For creators taking their first steps with Forma.',
+    features:['Up to 3 projects in the cloud','Image export up to 1080p','Basic editing tools','Free templates and icons','Access via web and mobile app'],
+    pro:false
+  },
+  {
+    tier:'Standard', priceM:'$9,99/m', priceY:'$99,99/y',
+    desc:'For freelancers and small teams who need more freedom and flexibility.',
+    features:['Up to 50 projects in the cloud','Export up to 4K','Advanced editing toolkit','Team collaboration (up to 5 members)','Access to premium template library'],
+    pro:false
+  },
+  {
+    tier:'Pro', priceM:'$19,99/m', priceY:'$199,99/y',
+    desc:'For studios, agencies, and professional creators working with brands.',
+    features:['Unlimited projects','Export up to 8K + animations','AI-powered content generation tools','Unlimited team members','Brand customization'],
+    pro:true
+  },
+];
+const pricingGrid = document.getElementById('pricingGrid');
+let yearly = false;
+
+function renderPricing(){
+  pricingGrid.innerHTML = plans.map(p => `
+    <div class="c3-card ${p.pro ? 'c3-card-pro' : ''}">
+      <div class="c3-tier-small">${p.tier}</div>
+      <div class="c3-tier-large">${p.tier === 'Free' ? 'Free' : (yearly ? p.priceY : p.priceM)}</div>
+      <div class="c3-desc">${p.desc}</div>
+      <ul class="c3-list">
+        ${p.features.map(f => `<li><span class="c3-check">${CHECK_SVG}</span><span>${f}</span></li>`).join('')}
+      </ul>
+      <button class="c3-btn">Choose Plan</button>
+    </div>
+  `).join('');
+}
+renderPricing();
+
+const pricingToggle = document.getElementById('pricingToggle');
+pricingToggle.addEventListener('click', () => {
+  yearly = !yearly;
+  pricingToggle.classList.toggle('active', yearly);
+  renderPricing();
+});
+
+// lucide icons
+lucide.createIcons();
+
+// inbox reveal
+const inboxOuter = document.getElementById('inboxOuter');
+setTimeout(() => inboxOuter.classList.add('in'), 1100);
+
+// scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach(el => io.observe(el));
+</script>
+</body>
+</html>

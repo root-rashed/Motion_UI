@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jack -- 3D Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0C0C;
+    --ease:cubic-bezier(0.25,0.1,0.25,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:var(--bg);}
+  body{
+    font-family:'Kanit', sans-serif;
+    color:#D7E2EA;
+    -webkit-font-smoothing:antialiased;
+  }
+  #root{background:var(--bg);}
+  .wrapper{overflow-x:clip;background:var(--bg);}
+
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+
+  .hero-heading{
+    background:linear-gradient(180deg, #646973 0%, #BBCCD7 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:transparent;
+  }
+
+  /* ---------- FadeIn (Framer Motion whileInView equivalent) ---------- */
+  .fade-in{
+    opacity:0;
+    will-change:transform, opacity;
+    transition-property:opacity, transform;
+    transition-timing-function:var(--ease);
+  }
+  .fade-in.in-view{
+    opacity:1;
+    transform:translate(0,0) !important;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    overflow-x:clip;
+    position:relative;
+  }
+  .navbar{
+    display:flex;
+    justify-content:space-between;
+    padding:1.5rem 1.5rem 0;
+    z-index:20;
+  }
+  @media(min-width:768px){ .navbar{padding:2rem 2.5rem 0;} }
+  .navbar a{
+    color:#D7E2EA;
+    font-weight:500;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-size:0.875rem;
+    transition:opacity 200ms ease;
+  }
+  @media(min-width:768px){ .navbar a{font-size:1.125rem;} }
+  @media(min-width:1024px){ .navbar a{font-size:1.4rem;} }
+  .navbar a:hover{opacity:0.7;}
+
+  .hero-heading-wrap{overflow:hidden; width:100%; margin-top:1.5rem;}
+  @media(min-width:640px){ .hero-heading-wrap{margin-top:1rem;} }
+  @media(min-width:768px){ .hero-heading-wrap{margin-top:-1.25rem;} }
+  .hero-heading-wrap h1{
+    font-weight:150;
+    text-transform:uppercase;
+    letter-spacing:-0.02em;
+    line-height:0.9;
+    white-space:nowrap;
+    width:100%;
+    font-size:14vw;
+  }
+  @media(min-width:640px){ .hero-heading-wrap h1{font-size:15vw;} }
+  @media(min-width:768px){ .hero-heading-wrap h1{font-size:16vw;} }
+  @media(min-width:1024px){ .hero-heading-wrap h1{font-size:17.5vw;} }
+
+  .hero-bottom{
+    margin-top:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    padding:0 1.5rem 1.75rem;
+    position:relative;
+    z-index:20;
+  }
+  @media(min-width:640px){ .hero-bottom{padding-bottom:2rem;} }
+  @media(min-width:768px){ .hero-bottom{padding:0 2.5rem 2.5rem;} }
+  .hero-bottom p{
+    color:#D7E2EA;
+    font-weight:300;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    line-height:1.35;
+    font-size:clamp(0.75rem, 1.4vw, 1.5rem);
+    max-width:160px;
+  }
+  @media(min-width:640px){ .hero-bottom p{max-width:220px;} }
+  @media(min-width:768px){ .hero-bottom p{max-width:260px;} }
+
+  .hero-portrait-wrap{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    top:50%;
+    z-index:10;
+    width:280px;
+  }
+  @media(min-width:640px){
+    .hero-portrait-wrap{width:360px; top:auto; bottom:0; transform:translate(-50%,0);}
+  }
+  @media(min-width:768px){ .hero-portrait-wrap{width:440px;} }
+  @media(min-width:1024px){ .hero-portrait-wrap{width:520px;} }
+  .hero-portrait-wrap.mobile-center{ transform:translate(-50%,-50%); }
+  @media(min-width:640px){ .hero-portrait-wrap.mobile-center{ transform:translate(-50%,0); } }
+
+  .magnet{ display:inline-block; will-change:transform; transition:transform 0.6s ease-in-out; }
+  .magnet.magnet-active{ transition:transform 0.3s ease-out; }
+
+  /* ---------- CONTACT / LIVE PROJECT BUTTONS ---------- */
+  .btn-contact{
+    display:inline-block;
+    border-radius:9999px;
+    background:linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%);
+    box-shadow:0px 4px 4px rgba(181,1,167,0.25), 4px 4px 12px #7721B1 inset;
+    outline:2px solid #fff;
+    outline-offset:-3px;
+    color:#fff;
+    font-weight:500;
+    text-transform:uppercase;
+    letter-spacing:0.15em;
+    padding:0.75rem 2rem;
+    font-size:0.75rem;
+    border:none;
+    cursor:pointer;
+  }
+  @media(min-width:640px){ .btn-contact{padding:0.875rem 2.5rem; font-size:0.875rem;} }
+  @media(min-width:768px){ .btn-contact{padding:1rem 3rem; font-size:1rem;} }
+
+  .btn-live{
+    display:inline-block;
+    border-radius:9999px;
+    border:2px solid #D7E2EA;
+    color:#D7E2EA;
+    font-weight:500;
+    text-transform:uppercase;
+    letter-spacing:0.15em;
+    padding:0.75rem 2rem;
+    font-size:0.875rem;
+    background:transparent;
+    transition:background 200ms ease;
+    white-space:nowrap;
+  }
+  @media(min-width:640px){ .btn-live{padding:0.875rem 2.5rem; font-size:1rem;} }
+  .btn-live:hover{ background:rgba(215,226,234,0.1); }
+
+  /* ---------- MARQUEE ---------- */
+  .marquee-section{
+    background:var(--bg);
+    padding:6rem 0 2.5rem;
+    overflow:hidden;
+  }
+  @media(min-width:640px){ .marquee-section{padding-top:8rem;} }
+  @media(min-width:768px){ .marquee-section{padding-top:10rem;} }
+  .marquee-row{
+    display:flex;
+    gap:0.75rem;
+    margin-bottom:0.75rem;
+    will-change:transform;
+  }
+  .marquee-row img{
+    width:420px;
+    height:270px;
+    object-fit:cover;
+    border-radius:1rem;
+    flex-shrink:0;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about-section{
+    min-height:100vh;
+    padding:5rem 1.25rem;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4rem;
+    overflow:hidden;
+  }
+  @media(min-width:640px){ .about-section{padding:5rem 2rem;} }
+  @media(min-width:768px){ .about-section{padding:5rem 2.5rem;} }
+  .about-decor{ position:absolute; z-index:1; }
+  .about-decor.moon{ width:120px; top:4%; left:1%; }
+  .about-decor.p59{ width:100px; bottom:8%; left:3%; }
+  .about-decor.lego{ width:120px; top:4%; right:1%; }
+  .about-decor.group{ width:130px; bottom:8%; right:3%; }
+  @media(min-width:640px){
+    .about-decor.moon{ width:160px; left:2%; }
+    .about-decor.p59{ width:140px; left:6%; }
+    .about-decor.lego{ width:160px; right:2%; }
+    .about-decor.group{ width:170px; right:6%; }
+  }
+  @media(min-width:768px){
+    .about-decor.moon{ width:210px; left:4%; }
+    .about-decor.p59{ width:180px; left:10%; }
+    .about-decor.lego{ width:210px; right:4%; }
+    .about-decor.group{ width:220px; right:10%; }
+  }
+
+  .about-heading-block{
+    display:flex; flex-direction:column; align-items:center;
+    gap:2.5rem; z-index:5;
+  }
+  @media(min-width:640px){ .about-heading-block{gap:3.5rem;} }
+  @media(min-width:768px){ .about-heading-block{gap:4rem;} }
+  .about-heading-block h2{
+    font-weight:900; text-transform:uppercase; line-height:0.9;
+    letter-spacing:-0.02em; text-align:center;
+    font-size:clamp(3rem, 12vw, 160px);
+  }
+  .about-text-wrap{
+    display:flex; flex-direction:column; align-items:center; gap:4rem; z-index:5;
+  }
+  @media(min-width:640px){ .about-text-wrap{gap:5rem;} }
+  @media(min-width:768px){ .about-text-wrap{gap:6rem;} }
+
+  .animated-text{
+    color:#D7E2EA;
+    font-weight:500;
+    text-align:center;
+    line-height:1.6;
+    max-width:560px;
+    font-size:clamp(1rem, 2vw, 1.35rem);
+  }
+  .animated-text span{ opacity:0.2; transition:opacity 0.1s linear; }
+
+  /* ---------- SERVICES ---------- */
+  .services-section{
+    background:#FFFFFF;
+    color:#0C0C0C;
+    border-radius:40px 40px 0 0;
+    padding:5rem 1.25rem;
+  }
+  @media(min-width:640px){ .services-section{padding:6rem 2rem; border-radius:50px 50px 0 0;} }
+  @media(min-width:768px){ .services-section{padding:8rem 2.5rem; border-radius:60px 60px 0 0;} }
+  .services-section h2{
+    color:#0C0C0C; font-weight:900; text-transform:uppercase; text-align:center;
+    font-size:clamp(3rem, 12vw, 160px);
+    margin-bottom:4rem;
+  }
+  @media(min-width:640px){ .services-section h2{margin-bottom:5rem;} }
+  @media(min-width:768px){ .services-section h2{margin-bottom:7rem;} }
+  .services-list{ max-width:64rem; margin:0 auto; }
+  .service-item{
+    display:flex; align-items:flex-start; gap:1.5rem;
+    padding:2rem 0;
+    border-bottom:1px solid rgba(12,12,12,0.15);
+  }
+  .service-item:first-child{ border-top:1px solid rgba(12,12,12,0.15); }
+  @media(min-width:640px){ .service-item{padding:2.5rem 0; gap:2rem;} }
+  @media(min-width:768px){ .service-item{padding:3rem 0;} }
+  .service-num{
+    font-weight:900; color:#0C0C0C; flex-shrink:0;
+    font-size:clamp(3rem, 10vw, 140px);
+    line-height:1;
+  }
+  .service-body h3{
+    font-weight:500; text-transform:uppercase;
+    font-size:clamp(1rem, 2.2vw, 2.1rem);
+    margin-bottom:0.5rem;
+  }
+  .service-body p{
+    font-weight:300; line-height:1.6; max-width:42rem; opacity:0.6;
+    font-size:clamp(0.85rem, 1.6vw, 1.25rem);
+  }
+
+  /* ---------- PROJECTS ---------- */
+  .projects-section{
+    background:var(--bg);
+    border-radius:40px 40px 0 0;
+    margin-top:-2.5rem;
+    position:relative;
+    z-index:10;
+    padding:5rem 1.25rem 8rem;
+  }
+  @media(min-width:640px){ .projects-section{margin-top:-3rem; border-radius:50px 50px 0 0; padding:6rem 2rem 10rem;} }
+  @media(min-width:768px){ .projects-section{margin-top:-3.5rem; border-radius:60px 60px 0 0; padding:7rem 2.5rem 12rem;} }
+  .projects-section h2{
+    font-weight:900; text-transform:uppercase; text-align:center; line-height:0.9;
+    font-size:clamp(3rem, 12vw, 160px);
+    margin-bottom:3rem;
+  }
+  .project-card-container{
+    height:85vh;
+    position:sticky;
+    top:6rem;
+    display:flex;
+    align-items:flex-start;
+  }
+  @media(min-width:768px){ .project-card-container{top:8rem;} }
+  .project-card{
+    width:100%;
+    border-radius:40px;
+    border:2px solid #D7E2EA;
+    background:var(--bg);
+    padding:1rem;
+    transform-origin:top center;
+    will-change:transform;
+  }
+  @media(min-width:640px){ .project-card{border-radius:50px; padding:1.5rem;} }
+  @media(min-width:768px){ .project-card{border-radius:60px; padding:2rem;} }
+
+  .project-top{
+    display:flex; align-items:center; gap:1rem; flex-wrap:wrap;
+    margin-bottom:1.5rem;
+  }
+  .project-num{
+    font-weight:900; font-size:clamp(3rem, 10vw, 140px); line-height:1; color:#D7E2EA;
+  }
+  .project-meta{ flex:1; min-width:150px; }
+  .project-category{
+    text-transform:uppercase; letter-spacing:0.15em; font-size:0.8rem; opacity:0.6; font-weight:400;
+  }
+  .project-name{
+    font-weight:600; text-transform:uppercase; font-size:clamp(1.3rem, 3vw, 2.4rem); line-height:1.1;
+  }
+
+  .project-grid{
+    display:flex; gap:0.75rem;
+  }
+  .project-col1{
+    width:40%; display:flex; flex-direction:column; gap:0.75rem;
+  }
+  .project-col1 img:first-child{ height:clamp(130px,16vw,230px); width:100%; object-fit:cover; border-radius:40px; }
+  .project-col1 img:last-child{ height:clamp(160px,22vw,340px); width:100%; object-fit:cover; border-radius:40px; }
+  .project-col2{ width:60%; }
+  .project-col2 img{ height:100%; width:100%; object-fit:cover; border-radius:40px; min-height:300px; }
+  @media(min-width:640px){
+    .project-col1 img, .project-col2 img{ border-radius:50px; }
+  }
+  @media(min-width:768px){
+    .project-col1 img, .project-col2 img{ border-radius:60px; }
+  }
+
+  footer{
+    text-align:center;
+    color:#D7E2EA;
+    opacity:0.4;
+    font-size:0.8rem;
+    padding:2rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .fade-in{ transition:none !important; opacity:1 !important; transform:none !important; }
+    .magnet{ transition:none !important; transform:none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root">
+<div class="wrapper">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <nav class="navbar">
+      <a href="/" class="fade-in" data-delay="0" data-y="-20">About</a>
+      <a href="/aura" class="fade-in" data-delay="0.05" data-y="-20">Price</a>
+      <a href="/robot" class="fade-in" data-delay="0.1" data-y="-20">Projects</a>
+      <a href="/index" class="fade-in" data-delay="0.15" data-y="-20">Contact</a>
+    </nav>
+
+    <div class="hero-heading-wrap">
+      <h1 class="hero-heading fade-in" data-delay="0.15" data-y="40">Hi,i'm Rashed</h1>
+    </div>
+
+    <div class="hero-portrait-wrap mobile-center">
+      <div class="magnet fade-in" data-delay="0.6" data-y="30" data-magnet-strength="3" data-magnet-padding="150">
+        <img src="/img.png" alt="rashed portrait" style="width:100%;" loading="eager" />
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <p class="fade-in" data-delay="0.35" data-y="20">a 3d creator driven by crafting striking and unforgettable projects</p>
+      <a href="#contact" class="btn-contact fade-in" data-delay="0.5" data-y="20">Contact Me</a>
+    </div>
+  </section>
+
+  <!-- ===================== MARQUEE ===================== -->
+  <section class="marquee-section" id="marquee">
+    <div class="marquee-row" id="row1"></div>
+    <div class="marquee-row" id="row2"></div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section class="about-section" id="about">
+    <img class="about-decor moon fade-in" data-delay="0.1" data-x="-80" data-y="0" data-duration="0.9"
+         src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/moon_icon.11395d36.png" alt="" loading="lazy" />
+    <img class="about-decor p59 fade-in" data-delay="0.25" data-x="-80" data-y="0" data-duration="0.9"
+         src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/p59_1.4659672e.png" alt="" loading="lazy" />
+    <img class="about-decor lego fade-in" data-delay="0.15" data-x="80" data-y="0" data-duration="0.9"
+         src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/lego_icon-1.703bb594.png" alt="" loading="lazy" />
+    <img class="about-decor group fade-in" data-delay="0.3" data-x="80" data-y="0" data-duration="0.9"
+         src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/Group_134-1.2e04f3ce.png" alt="" loading="lazy" />
+
+    <div class="about-heading-block">
+      <h2 class="hero-heading fade-in" data-delay="0" data-y="40">About me</h2>
+
+      <div class="about-text-wrap">
+        <p class="animated-text" id="about-text">With more than five years of experience in design, i focus on branding, web design, and user experience, i truly enjoy working with businesses that aim to stand out and present their best image. Let&apos;s build something incredible together!</p>
+        <a href="#contact" class="btn-contact fade-in" data-delay="0.1" data-y="20">Contact Me</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SERVICES ===================== -->
+  <section class="services-section" id="services">
+    <h2>Services</h2>
+    <div class="services-list" id="services-list"></div>
+  </section>
+
+  <!-- ===================== PROJECTS ===================== -->
+  <section class="projects-section" id="projects">
+    <h2 class="hero-heading fade-in" data-delay="0" data-y="40">Project</h2>
+    <div id="projects-list"></div>
+  </section>
+
+  <footer>Jack &mdash; 3D Creator &middot; Portfolio</footer>
+
+</div>
+</div>
+
+<script>
+/* ============================================================
+   FADE IN  (Framer Motion whileInView equivalent)
+   ============================================================ */
+(function initFadeIn(){
+  const els = document.querySelectorAll('.fade-in');
+  els.forEach(el=>{
+    const x = parseFloat(el.dataset.x || 0);
+    const y = parseFloat(el.dataset.y ?? 30);
+    const duration = parseFloat(el.dataset.duration || 0.7);
+    const delay = parseFloat(el.dataset.delay || 0);
+    el.style.transform = `translate(${x}px, ${y}px)`;
+    el.style.transitionDuration = duration + 's';
+    el.style.transitionDelay = delay + 's';
+  });
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { root:null, rootMargin:'0px 0px -50px 0px', threshold:0 });
+
+  els.forEach(el=>io.observe(el));
+})();
+
+/* ============================================================
+   MAGNET  (mouse-following magnetic hover effect)
+   ============================================================ */
+(function initMagnet(){
+  document.querySelectorAll('.magnet').forEach(magnet=>{
+    const strength = parseFloat(magnet.dataset.magnetStrength || 3);
+    const padding = parseFloat(magnet.dataset.magnetPadding || 100);
+    let active = false;
+
+    function onMove(e){
+      const rect = magnet.getBoundingClientRect();
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top + rect.height/2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const withinX = e.clientX > rect.left - padding && e.clientX < rect.right + padding;
+      const withinY = e.clientY > rect.top - padding && e.clientY < rect.bottom + padding;
+
+      if(withinX && withinY){
+        if(!active){ active = true; magnet.classList.add('magnet-active'); }
+        magnet.style.transform = `translate3d(${dx/strength}px, ${dy/strength}px, 0)`;
+      } else if(active){
+        active = false;
+        magnet.classList.remove('magnet-active');
+        magnet.style.transform = 'translate3d(0,0,0)';
+      }
+    }
+    window.addEventListener('mousemove', onMove, { passive:true });
+  });
+})();
+
+/* ============================================================
+   MARQUEE  (scroll-driven horizontal rows)
+   ============================================================ */
+(function initMarquee(){
+  const urls = [
+    "https://motionsites.ai/assets/hero-space-voyage-preview-eECLH3Yc.gif",
+    "https://motionsites.ai/assets/hero-codenest-preview-Cgppc2qV.gif",
+    "https://motionsites.ai/assets/hero-vex-ventures-preview-BczMFIiw.gif",
+    "https://motionsites.ai/assets/hero-stellar-ai-v2-preview-DjvxjG3C.gif",
+    "https://motionsites.ai/assets/hero-asme-preview-B_nGDnTP.gif",
+    "https://motionsites.ai/assets/hero-transform-data-preview-Cx5OU29N.gif",
+    "https://motionsites.ai/assets/hero-vitara-preview-Cjz2QYyU.gif",
+    "https://motionsites.ai/assets/hero-terra-preview-BFjrCr7T.gif",
+    "https://motionsites.ai/assets/hero-skyelite-preview-DHaZIgUv.gif",
+    "https://motionsites.ai/assets/hero-aethera-preview-DknSlcTa.gif",
+    "https://motionsites.ai/assets/hero-designpro-preview-D8c5_een.gif",
+    "https://motionsites.ai/assets/hero-stellar-ai-preview-D3HL6bw1.gif",
+    "https://motionsites.ai/assets/hero-xportfolio-preview-D4A8maiC.gif",
+    "https://motionsites.ai/assets/hero-orbit-web3-preview-BXt4OttD.gif",
+    "https://motionsites.ai/assets/hero-nexora-preview-cx5HmUgo.gif",
+    "https://motionsites.ai/assets/hero-evr-ventures-preview-DZxeVFEX.gif",
+    "https://motionsites.ai/assets/hero-planet-orbit-preview-DWAP8Z1P.gif",
+    "https://motionsites.ai/assets/hero-new-era-preview-CocuDUm9.gif",
+    "https://motionsites.ai/assets/hero-wealth-preview-B70idl_u.gif",
+    "https://motionsites.ai/assets/hero-luminex-preview-CxOP7ce6.gif",
+    "https://motionsites.ai/assets/hero-celestia-preview-0yO3jXO8.gif"
+  ];
+  const row1Imgs = urls.slice(0,11);
+  const row2Imgs = urls.slice(11);
+
+  function fillRow(rowEl, imgs){
+    const tripled = [...imgs, ...imgs, ...imgs];
+    rowEl.innerHTML = tripled.map(src=>`<img src="${src}" alt="" loading="lazy" />`).join('');
+  }
+  const row1 = document.getElementById('row1');
+  const row2 = document.getElementById('row2');
+  fillRow(row1, row1Imgs);
+  fillRow(row2, row2Imgs);
+
+  const section = document.getElementById('marquee');
+  let ticking = false;
+
+  function update(){
+    ticking = false;
+    const rect = section.getBoundingClientRect();
+    const sectionTop = rect.top + window.scrollY;
+    const offset = (window.scrollY - sectionTop + window.innerHeight) * 0.3;
+    row1.style.transform = `translateX(calc(-33.333% + ${offset - 200}px))`;
+    row2.style.transform = `translateX(calc(-33.333% + ${-(offset - 200)}px))`;
+  }
+  function onScroll(){
+    if(!ticking){
+      requestAnimationFrame(update);
+      ticking = true;
+    }
+  }
+  row1.style.willChange = 'transform';
+  row2.style.willChange = 'transform';
+  window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('resize', onScroll, { passive:true });
+  update();
+})();
+
+/* ============================================================
+   ANIMATED TEXT  (character-by-character scroll reveal)
+   ============================================================ */
+(function initAnimatedText(){
+  const container = document.getElementById('about-text');
+  const text = container.textContent;
+  container.textContent = '';
+  const chars = [];
+  text.split('').forEach(ch=>{
+    const span = document.createElement('span');
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    container.appendChild(span);
+    chars.push(span);
+  });
+  const total = chars.length;
+  let ticking = false;
+
+  function update(){
+    ticking = false;
+    const rect = container.getBoundingClientRect();
+    const startTrigger = window.innerHeight * 0.8;
+    const endTrigger = window.innerHeight * 0.2;
+    let progress = (startTrigger - rect.top) / (startTrigger - endTrigger);
+    progress = Math.max(0, Math.min(1, progress));
+    chars.forEach((span, i)=>{
+      const charProgress = Math.max(0, Math.min(1, progress*total - i));
+      span.style.opacity = 0.2 + 0.8*charProgress;
+    });
+  }
+  function onScroll(){
+    if(!ticking){ requestAnimationFrame(update); ticking = true; }
+  }
+  window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('resize', onScroll, { passive:true });
+  update();
+})();
+
+/* ============================================================
+   SERVICES LIST
+   ============================================================ */
+(function initServices(){
+  const data = [
+    { n:"01", name:"3D Modeling", desc:"Creation of detailed objects, characters, or environments tailored to specific client needs, ideal for games, products, and visualizations." },
+    { n:"02", name:"Rendering", desc:"High-quality, photorealistic renders that showcase designs with custom lighting, textures, and materials to bring concepts to life." },
+    { n:"03", name:"Motion Design", desc:"Dynamic animations and motion graphics that add energy and storytelling to brands, products, and digital experiences." },
+    { n:"04", name:"Branding", desc:"Crafting cohesive visual identities -- from logos to full brand systems -- that communicate a clear and memorable presence." },
+    { n:"05", name:"Web Design", desc:"Designing clean, modern, and conversion-focused websites with attention to layout, typography, and user experience." },
+  ];
+  const list = document.getElementById('services-list');
+  list.innerHTML = data.map((item, i)=>`
+    <div class="service-item fade-in" data-delay="${(i*0.1).toFixed(2)}" data-y="30">
+      <div class="service-num">${item.n}</div>
+      <div class="service-body">
+        <h3>${item.name}</h3>
+        <p>${item.desc}</p>
+      </div>
+    </div>
+  `).join('');
+
+  // re-init fade-in for dynamically added elements
+  reinitFadeIn(list.querySelectorAll('.fade-in'));
+})();
+
+/* ============================================================
+   PROJECTS  (sticky stacking cards)
+   ============================================================ */
+(function initProjects(){
+  const projects = [
+    {
+      num:"01", category:"Client", name:"Nextlevel Studio",
+      col1a:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055344_5eff02e0-87a5-41ce-b64f-eb08da8f33db.png&w=1280&q=85",
+      col1b:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055431_11d841fd-8b41-46a5-82e4-b04f2407a7d8.png&w=1280&q=85",
+      col2:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055451_e317bf2d-28d4-48cc-86b0-6f72f25b6327.png&w=1280&q=85"
+    },
+    {
+      num:"02", category:"Personal", name:"Aura Brand Identity",
+      col1a:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055654_911201c5-36d9-4bc6-bac7-331adfce159f.png&w=1280&q=85",
+      col1b:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055723_5ceda0b8-d9c2-4665-b2e3-83ba19ba76d1.png&w=1280&q=85",
+      col2:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055753_adc5dcbd-a8e6-49c0-b43a-9b030d835cea.png&w=1280&q=85"
+    },
+    {
+      num:"03", category:"Client", name:"Solaris Digital",
+      col1a:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055759_963cfb0b-4bd1-4b0f-9d0a-09bd6cf95b2f.png&w=1280&q=85",
+      col1b:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_060108_438f781a-9846-4dcc-89ab-c4e6cb830f5b.png&w=1280&q=85",
+      col2:"https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055818_9d062121-ad7e-46b9-999a-1a6a692ef1ee.png&w=1280&q=85"
+    }
+  ];
+
+  const totalCards = projects.length;
+  const list = document.getElementById('projects-list');
+  list.innerHTML = projects.map((p, i)=>`
+    <div class="project-card-container" style="top:calc(6rem + ${i*28}px);" data-index="${i}">
+      <div class="project-card" id="card-${i}">
+        <div class="project-top">
+          <div class="project-num">${p.num}</div>
+          <div class="project-meta">
+            <div class="project-category">${p.category}</div>
+            <div class="project-name">${p.name}</div>
+          </div>
+          <a href="#contact" class="btn-live">Live Project</a>
+        </div>
+        <div class="project-grid">
+          <div class="project-col1">
+            <img src="${p.col1a}" alt="${p.name} detail 1" loading="lazy" />
+            <img src="${p.col1b}" alt="${p.name} detail 2" loading="lazy" />
+          </div>
+          <div class="project-col2">
+            <img src="${p.col2}" alt="${p.name} main view" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const containers = Array.from(list.querySelectorAll('.project-card-container'));
+  let ticking = false;
+
+  function update(){
+    ticking = false;
+    containers.forEach((container, index)=>{
+      const card = document.getElementById(`card-${index}`);
+      const targetScale = 1 - (totalCards - 1 - index) * 0.03;
+      const rect = container.getBoundingClientRect();
+      const containerHeight = container.offsetHeight;
+      // progress: how far the container's top has scrolled past the top of viewport
+      let progress = (0 - rect.top) / containerHeight;
+      progress = Math.max(0, Math.min(1, progress));
+      const scale = 1 - progress * (1 - targetScale);
+      card.style.transform = `scale(${scale})`;
+    });
+  }
+  function onScroll(){
+    if(!ticking){ requestAnimationFrame(update); ticking = true; }
+  }
+  window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('resize', onScroll, { passive:true });
+  update();
+})();
+
+/* ============================================================
+   Helper: re-run FadeIn observer setup for dynamically injected nodes
+   ============================================================ */
+function reinitFadeIn(nodeList){
+  nodeList.forEach(el=>{
+    const x = parseFloat(el.dataset.x || 0);
+    const y = parseFloat(el.dataset.y ?? 30);
+    const duration = parseFloat(el.dataset.duration || 0.7);
+    const delay = parseFloat(el.dataset.delay || 0);
+    el.style.transform = `translate(${x}px, ${y}px)`;
+    el.style.transitionDuration = duration + 's';
+    el.style.transitionDelay = delay + 's';
+  });
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { root:null, rootMargin:'0px 0px -50px 0px', threshold:0 });
+  nodeList.forEach(el=>io.observe(el));
+}
+</script>
+</body>
+</html>

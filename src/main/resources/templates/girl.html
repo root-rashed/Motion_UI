@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>prmpt — archive collection "prompt"</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --white:#ffffff;
+      --black:#000000;
+    }
+    *{box-sizing:border-box;}
+    html,body{margin:0;padding:0;}
+    body{
+      background:#000;
+      font-family:'Inter Tight', system-ui, -apple-system, sans-serif;
+      font-weight:500;
+      overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none;}
+
+    /* ---------- Scroll spacer (creates page height) ---------- */
+    #scroll-spacer{
+      width:100%;
+      height:500vh; /* recalculated by JS */
+      background:#fff;
+      user-select:none;
+    }
+
+    /* ---------- Cursor ---------- */
+    #cursor{
+      position:fixed;
+      top:0; left:0;
+      width:48px; height:48px;
+      pointer-events:none;
+      z-index:50;
+      mix-blend-mode:exclusion;
+      transform:translate(-50%,-50%);
+      will-change:transform;
+    }
+    @media (hover:none), (pointer:coarse){
+      #cursor{display:none;}
+    }
+    @media (min-width:1024px){
+      body{cursor:none;}
+    }
+
+    /* ---------- Shared fixed-UI helpers ---------- */
+    .ui-fixed{
+      position:fixed;
+      pointer-events:none;
+      z-index:20;
+      mix-blend-mode:exclusion;
+    }
+    .enter-anim{
+      opacity:0;
+      transform:translateY(12px);
+      animation:enterUp 0.6s cubic-bezier(0.25,0.1,0.25,1) forwards;
+    }
+    @keyframes enterUp{
+      to{opacity:1; transform:translateY(0);}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .enter-anim{animation:none; opacity:1; transform:none;}
+    }
+
+    /* ---------- Logo ---------- */
+    #logo{
+      top:16px; left:16px;
+      width:124px;
+      animation-delay:0s;
+    }
+    @media (min-width:640px){ #logo{ top:32px; left:32px; width:266px; } }
+    @media (min-width:1024px){ #logo{ width:355px; } }
+    #logo svg{display:block; width:100%; height:auto;}
+
+    /* ---------- Caption ---------- */
+    #caption{
+      left:16px;
+      top:118px;
+      width:calc(100vw - 32px);
+      font-size:12px;
+      line-height:140%;
+      letter-spacing:-0.04em;
+      color:#fff;
+      animation-delay:0.3s;
+    }
+    @media (min-width:640px){
+      #caption{ left:32px; top:180px; width:calc(50vw - 48px); }
+    }
+    @media (min-width:1024px){
+      #caption{ left:32px; top:244px; width:692px; }
+    }
+
+    /* ---------- Nav ---------- */
+    #topnav{
+      top:16px; right:16px;
+      width:auto;
+      height:30px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      animation-delay:0.15s;
+    }
+    @media (min-width:1024px){
+      #topnav{ top:32px; right:32px; width:330px; }
+    }
+    #topnav .about{
+      display:none;
+      font-size:15px;
+      text-transform:uppercase;
+      color:#fff;
+    }
+    @media (min-width:1024px){ #topnav .about{ display:block; } }
+    #topnav .right-group{
+      display:flex;
+      align-items:center;
+      gap:20px;
+    }
+    @media (min-width:1024px){ #topnav .right-group{ gap:50px; } }
+    #topnav .hamburger{ width:24px; height:24px; }
+    @media (min-width:1024px){ #topnav .hamburger{ width:30px; height:30px; } }
+    #topnav .cart{
+      font-size:13px;
+      color:#fff;
+    }
+    @media (min-width:1024px){ #topnav .cart{ font-size:15px; } }
+
+    /* ---------- Outro info (product) ---------- */
+    #outro-info{
+      left:0; right:0; bottom:48px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      animation-delay:0.45s;
+      will-change:transform;
+    }
+    @media (min-width:1024px){
+      #outro-info{ left:auto; right:32px; bottom:80px; width:330px; align-items:center; }
+    }
+    #outro-info .top-block{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      width:252px;
+      margin-bottom:12px;
+    }
+    @media (min-width:1024px){
+      #outro-info .top-block{ width:100%; margin-bottom:32px; }
+    }
+    #outro-info .circle{
+      position:relative;
+      width:20px; height:20px;
+      margin-bottom:8px;
+    }
+    @media (min-width:1024px){ #outro-info .circle{ width:30px; height:30px; } }
+    #outro-info .circle svg{ width:100%; height:100%; display:block; }
+    #circle-symbol{
+      position:absolute;
+      top:50%; left:50%;
+      transform:translate(-50%,-50%);
+      font-size:10px;
+      letter-spacing:-0.04em;
+      text-transform:uppercase;
+      color:#fff;
+    }
+    @media (min-width:1024px){ #circle-symbol{ font-size:15px; } }
+    #outro-info .collection{
+      font-size:20px;
+      line-height:100%;
+      text-align:center;
+      letter-spacing:-0.04em;
+      text-transform:uppercase;
+      color:#fff;
+      width:100%;
+    }
+    @media (min-width:1024px){ #outro-info .collection{ font-size:30px; text-align:center; } }
+    #outro-info .price{
+      font-size:60px;
+      line-height:100%;
+      text-align:center;
+      letter-spacing:-0.04em;
+      color:#fff;
+    }
+    @media (min-width:1024px){ #outro-info .price{ font-size:80px; } }
+
+    /* ---------- View button ---------- */
+    #outro-buy{
+      left:16px; right:16px; bottom:60px;
+      height:100px;
+      transform-origin:right bottom;
+      transform:scale(0);
+      background:#fff;
+      border-radius:1335px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      will-change:transform;
+    }
+    @media (min-width:1024px){
+      #outro-buy{ left:auto; right:32px; bottom:32px; width:330px; height:174px; }
+    }
+    #outro-buy span{
+      font-size:72px;
+      letter-spacing:-0.04em;
+      color:#fff;
+      mix-blend-mode:exclusion;
+    }
+    @media (min-width:1024px){ #outro-buy span{ font-size:110px; } }
+
+    /* ---------- Video canvas ---------- */
+    #main-canvas{
+      position:fixed;
+      left:0; top:220px;
+      width:100vw; height:calc(100vh - 220px);
+      z-index:0;
+      pointer-events:none;
+      overflow:hidden;
+      opacity:0;
+      transition:opacity 0.3s ease;
+    }
+    @media (min-width:1024px){
+      #main-canvas{ inset:0; width:100%; height:100%; top:0; left:0; }
+    }
+    #main-canvas video{
+      position:absolute;
+      inset:0;
+      width:100%; height:100%;
+      object-fit:cover;
+    }
+
+    /* ---------- Overlay / footer ---------- */
+    #outro-overlay{
+      position:fixed; inset:0;
+      background:#fff;
+      opacity:0;
+      pointer-events:none;
+      z-index:12;
+    }
+    #outro-footer{
+      position:fixed;
+      left:16px; bottom:24px;
+      display:flex;
+      justify-content:space-between;
+      gap:0;
+      width:calc(100% - 32px);
+      opacity:0;
+      pointer-events:none;
+      mix-blend-mode:exclusion;
+      z-index:20;
+    }
+    @media (min-width:1024px){
+      #outro-footer{ left:16px; bottom:32px; width:auto; gap:80px; justify-content:flex-start; }
+    }
+    #outro-footer span{
+      font-size:11px;
+      letter-spacing:-0.02em;
+      text-transform:uppercase;
+      color:#fff;
+    }
+    @media (min-width:1024px){ #outro-footer span{ font-size:13px; } }
+
+    /* ---------- Black panel / gallery ---------- */
+    #black-panel{
+      position:fixed; inset:0;
+      background:#000;
+      z-index:10;
+      transform:translateY(100vh);
+      will-change:transform;
+      overflow:hidden;
+    }
+    #panel-wrapper{
+      width:100%;
+      padding-top:min(400px, 40vh);
+      will-change:transform;
+    }
+    .bp-row{
+      display:grid;
+      gap:10px;
+      padding:0 10px;
+      margin-bottom:10px;
+    }
+    .bp-cell{
+      aspect-ratio:2/3;
+    }
+    .bp-card{
+      width:100%; height:100%;
+      transform:scale(0);
+      will-change:transform;
+      overflow:hidden;
+    }
+    .bp-card img{
+      width:100%; height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .bp-card{ will-change:auto; }
+    }
+  </style>
+</head>
+<body>
+
+
+
+<!-- custom cursor -->
+<div id="cursor">
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="24" r="22.75" stroke="#fff" stroke-width="2.5"/>
+    <path d="M24 14 L27 21 L34 24 L27 27 L24 34 L21 27 L14 24 L21 21 Z" fill="#fff"/>
+  </svg>
+</div>
+
+
+<!-- logo -->
+<div id="logo" class="ui-fixed enter-anim">
+  <svg viewBox="0 0 355 110" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="70" font-family="Inter Tight, sans-serif" font-weight="500" font-size="70" letter-spacing="-3" fill="#fff">prmpt</text>
+    <circle cx="330" cy="30" r="22" stroke="#fff" stroke-width="2.5" fill="none"/>
+    <text x="330" y="38" font-family="Inter Tight, sans-serif" font-weight="500" font-size="20" fill="#fff" text-anchor="middle">R</text>
+  </svg>
+</div>
+
+
+<!--&lt;!&ndash; caption &ndash;&gt;-->
+<!--<div id="caption" class="ui-fixed enter-anim">-->
+<!--  When switching between videos near the center, do not reset currentTime to 0 abruptly. Add a small dead zone: if cursor is within +/-50px of center, keep both videos at currentTime = 0 and show whichever was last active.-->
+<!--</div>-->
+
+<!-- top nav -->
+<div id="topnav" class="ui-fixed enter-anim">
+  <span class="about">ABOUT</span>
+  <div class="right-group">
+    <svg class="hamburger" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 14H40" stroke="#fff" stroke-width="2.5"/>
+      <path d="M0 26H40" stroke="#fff" stroke-width="2.5"/>
+    </svg>
+    <span class="cart">[ CART ]</span>
+  </div>
+</div>
+
+
+<!-- product info -->
+<div id="outro-info" class="ui-fixed enter-anim" data-outro-offset-desktop="166" data-outro-offset-mobile="132">
+  <div class="top-block">
+    <div class="circle">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18.75" stroke="#fff" stroke-width="2"/>
+      </svg>
+      <span id="circle-symbol">8</span>
+    </div>
+    <div class="collection">ARCHIVE COLLECTION<br>"PROMPT"</div>
+  </div>
+  <div class="price">$97,33</div>
+</div>
+
+<!-- view button -->
+<div id="outro-buy" class="ui-fixed">
+  <span>view</span>
+</div>
+
+
+<!-- video canvas -->
+<div id="main-canvas">
+  <video id="video-left" muted playsinline preload="auto" style="display:none;"
+         src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260625_154433_532a85d3-dabf-4265-b8bd-19ac6af31842.mp4"></video>
+  <video id="video-right" muted playsinline preload="auto" style="display:block;"
+         src="https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260625_154401_a664f076-b971-4557-8728-40ef9ea4c49b.mp4"></video>
+</div>
+
+<!-- white overlay -->
+<div id="outro-overlay"></div>
+
+<!-- footer -->
+<div id="outro-footer">
+  <span>PROMPT (R) 2026</span>
+  <span>PRIVACY POLICY</span>
+</div>
+
+<!-- black panel / gallery -->
+<div id="black-panel">
+  <div id="panel-wrapper"></div>
+</div>
+
+<!-- scroll spacer -->
+<div id="scroll-spacer"></div>
+
+
+
+<script>
+  (function(){
+    "use strict";
+
+    var IMAGES = [
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_104530_521b2f85-c0f3-4d0e-9704-b578315b4cb9.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103711_76ccdb8b-5043-4f47-9c54-4379713393ea.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103728_394f6a1b-85e2-4386-a4f6-408472a0a5b7.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103739_86743e0e-16a7-4bee-bf38-dd67985344dc.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103748_b2215dc8-a3a7-470d-b19a-5b87fa7d0c37.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103758_e919ce72-5c9d-4b87-9be6-d7647b34825c.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103808_013583d0-3386-4547-9832-37c7d8edb3ac.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103937_a0c49d0a-33eb-4ead-aea6-c1baf241acbc.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103956_d18ed8fd-7b6f-4b86-91f9-20010fe38670.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_104034_ba5a9963-87ff-4008-a545-6bd686c088b5.png&w=1920&q=85"
+    ];
+
+    var SYMBOLS = ['8','$','^^','%','/'];
+
+    var cursorEl = document.getElementById('cursor');
+    var panel = document.getElementById('black-panel');
+    var wrapper = document.getElementById('panel-wrapper');
+    var spacer = document.getElementById('scroll-spacer');
+    var mainCanvas = document.getElementById('main-canvas');
+    var videoLeft = document.getElementById('video-left');
+    var videoRight = document.getElementById('video-right');
+    var overlay = document.getElementById('outro-overlay');
+    var footer = document.getElementById('outro-footer');
+    var outroInfo = document.getElementById('outro-info');
+    var outroBuy = document.getElementById('outro-buy');
+    var circleSymbol = document.getElementById('circle-symbol');
+
+    var isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* -------------------- custom cursor -------------------- */
+    if (!isTouch) {
+      window.addEventListener('mousemove', function(e){
+        cursorEl.style.left = e.clientX + 'px';
+        cursorEl.style.top = e.clientY + 'px';
+      }, { passive:true });
+    }
+
+    /* -------------------- gallery grid layout -------------------- */
+    var cards = []; // {el}
+
+    function getCols(){
+      var w = window.innerWidth;
+      if (w < 640) return 2;
+      if (w < 1024) return 3;
+      return 4;
+    }
+
+    function buildLayout(targetCount, cols){
+      var rows = [];
+      var placed = 0;
+      var imgIndex = 0;
+      var r = 0;
+      while (placed < targetCount) {
+        var row = new Array(cols).fill(-1);
+        var a = (r * 2 + (r % 2)) % cols;
+        row[a] = imgIndex % IMAGES.length; imgIndex++; placed++;
+        if (r % 3 === 0) {
+          var b = (a + 2) % cols;
+          if (b === a) b = (a + 1) % cols;
+          if (row[b] === -1) {
+            row[b] = imgIndex % IMAGES.length; imgIndex++; placed++;
+          }
+        }
+        rows.push(row);
+        r++;
+        if (r > 200) break; // safety
+      }
+      return rows;
+    }
+
+    function buildGrid(){
+      var cols = getCols();
+      wrapper.innerHTML = '';
+      cards = [];
+      var rows = buildLayout(28, cols);
+
+      rows.forEach(function(row){
+        var rowEl = document.createElement('div');
+        rowEl.className = 'bp-row';
+        rowEl.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+
+        row.forEach(function(val, colIdx){
+          var cell = document.createElement('div');
+          cell.className = 'bp-cell';
+          if (val === -1) {
+            rowEl.appendChild(cell);
+            return;
+          }
+          var card = document.createElement('div');
+          card.className = 'bp-card';
+          card.style.transformOrigin = (colIdx < cols / 2) ? 'right bottom' : 'left bottom';
+          var img = document.createElement('img');
+          img.src = IMAGES[val];
+          img.loading = 'lazy';
+          img.alt = 'prmpt archive piece';
+          card.appendChild(img);
+          cell.appendChild(card);
+          rowEl.appendChild(cell);
+          cards.push(card);
+        });
+
+        wrapper.appendChild(rowEl);
+      });
+    }
+
+    /* -------------------- heights -------------------- */
+    var maxScroll = 0;
+
+    function recomputeHeights(){
+      var vh = window.innerHeight;
+      var wrapH = wrapper.scrollHeight;
+      maxScroll = Math.max(0, wrapH - vh);
+      spacer.style.height = (vh + maxScroll + 2 * vh) + 'px';
+    }
+
+    /* -------------------- video interaction -------------------- */
+    var activeSide = 'right'; // matches initial display state
+    var mouseX = window.innerWidth / 2;
+
+    function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+
+    function updateVideoScrub(){
+      var width = window.innerWidth;
+      var center = width / 2;
+      var deadzone = Math.max(30, width * 0.05);
+
+      if (Math.abs(mouseX - center) <= deadzone) {
+        var activeVideo = activeSide === 'left' ? videoLeft : videoRight;
+        if (!activeVideo.seeking && activeVideo.duration) {
+          activeVideo.currentTime = 0;
+        }
+        return;
+      }
+
+      if (mouseX < center - deadzone) {
+        // show RIGHT video
+        if (activeSide !== 'right') {
+          activeSide = 'right';
+          videoRight.style.display = 'block';
+          videoLeft.style.display = 'none';
+        }
+        var rangeStart = center - deadzone;
+        var progress = clamp01((rangeStart - mouseX) / Math.max(1, rangeStart));
+        if (!videoRight.seeking && videoRight.duration) {
+          videoRight.currentTime = progress * videoRight.duration;
+        }
+      } else {
+        // show LEFT video
+        if (activeSide !== 'left') {
+          activeSide = 'left';
+          videoLeft.style.display = 'block';
+          videoRight.style.display = 'none';
+        }
+        var rangeEnd = width - (center + deadzone);
+        var progress2 = clamp01((mouseX - (center + deadzone)) / Math.max(1, rangeEnd));
+        if (!videoLeft.seeking && videoLeft.duration) {
+          videoLeft.currentTime = progress2 * videoLeft.duration;
+        }
+      }
+    }
+
+    if (!isTouch) {
+      window.addEventListener('mousemove', function(e){ mouseX = e.clientX; }, { passive:true });
+    } else {
+      // touch: alternate autoplay, respect reduced motion
+      if (!prefersReducedMotion) {
+        videoLeft.style.display = 'block';
+        videoRight.style.display = 'none';
+        videoLeft.play().catch(function(){});
+        videoLeft.addEventListener('ended', function(){
+          videoLeft.style.display = 'none';
+          videoRight.style.display = 'block';
+          videoRight.currentTime = 0;
+          videoRight.play().catch(function(){});
+        });
+        videoRight.addEventListener('ended', function(){
+          videoRight.style.display = 'none';
+          videoLeft.style.display = 'block';
+          videoLeft.currentTime = 0;
+          videoLeft.play().catch(function(){});
+        });
+      }
+    }
+
+    var videosReady = 0;
+    function onVideoReady(){
+      videosReady++;
+      if (videosReady >= 2) {
+        mainCanvas.style.opacity = '1';
+      }
+    }
+    videoLeft.addEventListener('loadeddata', onVideoReady);
+    videoRight.addEventListener('loadeddata', onVideoReady);
+
+    videoLeft.addEventListener('error', function(){
+      console.error('video-left failed to load:', videoLeft.currentSrc, videoLeft.error);
+    });
+    videoRight.addEventListener('error', function(){
+      console.error('video-right failed to load:', videoRight.currentSrc, videoRight.error);
+    });
+
+    /* Without ever calling play(), some browsers (Chrome/WebKit in particular)
+       never decode/paint a frame just because currentTime was set manually,
+       leaving the <video> visibly black even though it loaded fine. Priming
+       with a muted play() immediately followed by pause() forces the decoder
+       to render a frame, after which manual currentTime scrubbing works. */
+    function primeVideo(v){
+      var p = v.play();
+      if (p !== undefined) {
+        p.then(function(){ v.pause(); }).catch(function(){ /* autoplay blocked; scrubbing may still not render on this browser */ });
+      }
+    }
+    if (!isTouch) {
+      videoLeft.addEventListener('loadedmetadata', function(){ primeVideo(videoLeft); }, { once:true });
+      videoRight.addEventListener('loadedmetadata', function(){ primeVideo(videoRight); }, { once:true });
+    }
+
+    /* -------------------- circle symbol randomize on scroll -------------------- */
+    var lastSymbolUpdate = 0;
+    window.addEventListener('scroll', function(){
+      var now = Date.now();
+      if (now - lastSymbolUpdate > 80) {
+        lastSymbolUpdate = now;
+        var sym = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+        circleSymbol.textContent = sym;
+      }
+    }, { passive:true });
+
+    /* -------------------- card scale -------------------- */
+    function updateCards(vh){
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var rect = card.getBoundingClientRect();
+        var top = rect.top, bottom = rect.bottom;
+        if (bottom <= 0 || top >= vh) {
+          card.style.transform = 'scale(0)';
+          continue;
+        }
+        var enter = Math.min(1, (vh - top) / (vh * 0.6));
+        var exit = Math.min(1, bottom / (vh * 0.4));
+        var scale = Math.max(0, Math.min(enter, exit));
+        card.style.transform = 'scale(' + scale + ')';
+      }
+    }
+
+    /* -------------------- main RAF loop -------------------- */
+    function getOutroOffset(){
+      return window.innerWidth >= 1024 ? 166 : 132;
+    }
+
+    function frame(){
+      var scrollY = window.scrollY || window.pageYOffset;
+      var vh = window.innerHeight;
+
+      if (!isTouch && typeof updateVideoScrub === 'function') {
+        updateVideoScrub();
+      }
+
+      if (scrollY <= vh) {
+        var panelOffset = vh - scrollY;
+        panel.style.transform = 'translateY(' + panelOffset + 'px)';
+        wrapper.style.transform = 'translateY(0px)';
+        mainCanvas.style.visibility = 'visible';
+      } else if (scrollY <= vh + maxScroll) {
+        panel.style.transform = 'translateY(0px)';
+        wrapper.style.transform = 'translateY(' + (-(scrollY - vh)) + 'px)';
+        mainCanvas.style.visibility = 'hidden';
+      } else {
+        panel.style.transform = 'translateY(0px)';
+        wrapper.style.transform = 'translateY(' + (-maxScroll) + 'px)';
+        mainCanvas.style.visibility = 'hidden';
+      }
+
+      updateCards(vh);
+
+      if (scrollY > vh + maxScroll) {
+        var progress = Math.max(0, Math.min(1, (scrollY - vh - maxScroll) / (vh - 100)));
+        overlay.style.opacity = progress;
+        footer.style.opacity = progress;
+        outroInfo.style.transform = 'translateY(' + (-getOutroOffset() * progress) + 'px)';
+        outroBuy.style.transform = 'scale(' + progress + ')';
+      } else {
+        overlay.style.opacity = 0;
+        footer.style.opacity = 0;
+        outroInfo.style.transform = 'translateY(0px)';
+        outroBuy.style.transform = 'scale(0)';
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    /* -------------------- init -------------------- */
+    function init(){
+      buildGrid();
+      recomputeHeights();
+      requestAnimationFrame(frame);
+    }
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function(){
+        buildGrid();
+        recomputeHeights();
+      }, 150);
+    });
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      init();
+    } else {
+      document.addEventListener('DOMContentLoaded', init);
+    }
+  })();
+</script>
+</body>
+</html>

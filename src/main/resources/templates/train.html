@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumora — Clarity in an Endlessly Noisy Universe</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --dark: #182C41;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Instrument Serif', serif;
+    background: #000;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: system-ui, sans-serif;
+  }
+
+  button, input {
+    font-family: inherit;
+  }
+
+  /* ---------- Section ---------- */
+  .hero-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #000;
+  }
+
+  /* ---------- Video Layer ---------- */
+  .video-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1000ms ease-in-out;
+  }
+
+  .bg-video.active {
+    opacity: 1;
+  }
+
+  /* ---------- PNG Overlay ---------- */
+  .png-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    pointer-events: none;
+    animation: train-bob 3s ease-in-out infinite;
+    transform: scale(1.03);
+  }
+
+  @keyframes train-bob {
+    0%   { transform: translateY(0) scale(1.03); }
+    50%  { transform: translateY(-6px) scale(1.03); }
+    100% { transform: translateY(0) scale(1.03); }
+  }
+
+  /* ---------- Liquid Glass ---------- */
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.01);
+    background-blend-mode: luminosity;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: none;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    background: linear-gradient(180deg,
+      rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+      rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+      rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ---------- Content Layer ---------- */
+  .content-layer {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- Nav ---------- */
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px;
+  }
+
+  @media (min-width: 640px) {
+    .navbar { padding: 28px 40px; }
+  }
+
+  .logo {
+    color: #fff;
+    font-style: italic;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+  }
+
+  @media (min-width: 640px) {
+    .logo { font-size: 1.5rem; }
+  }
+
+  .nav-right-desktop {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    border-radius: 999px;
+    padding: 6px 6px 6px 22px;
+  }
+
+  @media (min-width: 768px) {
+    .nav-right-desktop { display: flex; }
+  }
+
+  .nav-link {
+    font-family: system-ui, sans-serif;
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    padding: 8px 16px;
+    white-space: nowrap;
+    transition: color 200ms ease;
+  }
+
+  .nav-link:hover { color: #fff; }
+
+  .btn-solid {
+    font-family: system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    background: #fff;
+    color: #182C41;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 22px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 200ms ease, opacity 200ms ease;
+  }
+
+  .btn-solid:hover { opacity: 0.85; }
+  .btn-solid:active { transform: scale(0.97); }
+
+  /* ---------- Mobile Hamburger ---------- */
+  .hamburger-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    position: relative;
+  }
+
+  @media (min-width: 768px) {
+    .hamburger-btn { display: none; }
+  }
+
+  .hamburger-btn .icon-wrap {
+    position: relative;
+    width: 22px;
+    height: 22px;
+  }
+
+  .hamburger-btn svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 22px;
+    height: 22px;
+    color: #fff;
+    transition: transform 300ms ease, opacity 300ms ease;
+  }
+
+  .icon-menu {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+
+  .icon-close {
+    transform: rotate(-90deg) scale(0.75);
+    opacity: 0;
+  }
+
+  .hamburger-btn.open .icon-menu {
+    transform: rotate(90deg) scale(0.75);
+    opacity: 0;
+  }
+
+  .hamburger-btn.open .icon-close {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+
+  /* ---------- Mobile Menu Overlay ---------- */
+  .mobile-menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 500ms cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .mobile-menu-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-menu-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .mobile-link {
+    font-family: 'Instrument Serif', serif;
+    color: #fff;
+    font-size: 1.875rem;
+    text-decoration: none;
+    text-align: center;
+    transform: translateY(16px);
+    opacity: 0;
+    transition: transform 500ms cubic-bezier(0.4,0,0.2,1), opacity 500ms cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .mobile-menu-overlay.open .mobile-link {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .mobile-link:nth-child(1) { transition-delay: 100ms; }
+  .mobile-link:nth-child(2) { transition-delay: 150ms; }
+  .mobile-link:nth-child(3) { transition-delay: 200ms; }
+  .mobile-link:nth-child(4) { transition-delay: 250ms; }
+
+  .mobile-cta {
+    margin-top: 12px;
+    transform: scale(0.85);
+    opacity: 0;
+    transition: transform 500ms cubic-bezier(0.4,0,0.2,1), opacity 500ms cubic-bezier(0.4,0,0.2,1);
+    transition-delay: 300ms;
+    font-family: system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    background: #fff;
+    color: #182C41;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 36px;
+    cursor: pointer;
+  }
+
+  .mobile-menu-overlay.open .mobile-cta {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  /* ---------- Hero Content ---------- */
+  .hero-content {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px 20px 0;
+    color: #fff;
+    transition: color 700ms ease;
+  }
+
+  .hero-content.dark-mode {
+    color: var(--dark);
+  }
+
+  .badge {
+    font-family: system-ui, sans-serif;
+    font-size: 0.75rem;
+    padding: 9px 20px;
+    border-radius: 999px;
+    color: inherit;
+    margin-bottom: 22px;
+  }
+
+  @media (min-width: 640px) {
+    .badge { font-size: 0.8125rem; }
+  }
+
+  .hero-heading {
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.1;
+    max-width: 56rem;
+    margin: 0 0 20px;
+    font-size: 2.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .hero-heading { font-size: 3rem; }
+  }
+  @media (min-width: 768px) {
+    .hero-heading { font-size: 4.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .hero-heading { font-size: 5.5rem; }
+  }
+
+  .hero-subtext {
+    font-family: system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 34rem;
+    opacity: 0.85;
+    margin: 0 0 28px;
+  }
+
+  .email-form {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 999px;
+    padding: 6px 6px 6px 20px;
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 32px;
+  }
+
+  @media (min-width: 640px) {
+    .email-form { max-width: 24rem; }
+  }
+
+  .email-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: inherit;
+    font-family: system-ui, sans-serif;
+    font-size: 0.875rem;
+  }
+
+  .email-input::placeholder {
+    color: currentColor;
+    opacity: 0.6;
+  }
+
+  .btn-solid-sm {
+    font-family: system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    background: #fff;
+    color: #182C41;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .btn-solid-sm:hover { opacity: 0.85; }
+
+  /* ---------- Video Switcher ---------- */
+  .video-switcher {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .video-switch-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: currentColor;
+    opacity: 0.5;
+    font-family: system-ui, sans-serif;
+    font-size: 0.8125rem;
+    padding: 4px 2px 8px;
+    cursor: pointer;
+    transition: opacity 200ms ease, border-color 200ms ease;
+  }
+
+  .video-switch-btn:hover {
+    opacity: 0.8;
+  }
+
+  .video-switch-btn.active {
+    opacity: 1;
+    border-bottom-color: currentColor;
+    font-weight: 600;
+  }
+
+  /* ---------- Spacer ---------- */
+  .flex-spacer {
+    flex: 1 1 auto;
+  }
+
+  /* ---------- Bottom Stats ---------- */
+  .stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    color: rgba(255,255,255,0.7);
+    font-family: system-ui, sans-serif;
+    font-size: 0.75rem;
+    padding: 20px 16px 28px;
+    text-align: center;
+  }
+
+  @media (min-width: 640px) {
+    .stats-row { font-size: 0.875rem; padding: 24px 20px 36px; }
+  }
+
+  .stat-divider {
+    display: none;
+    opacity: 0.5;
+  }
+
+  @media (min-width: 640px) {
+    .stat-divider { display: inline; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero-section">
+
+  <!-- Video Layer -->
+  <div class="video-layer">
+    <video class="bg-video active" autoplay muted loop playsinline
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_081127_0992a171-d3c6-4978-8213-0ec5df8b6d63.mp4"></video>
+    <video class="bg-video" autoplay muted loop playsinline
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_092026_dd05b805-ea0f-40b2-8c52-332b88502592.mp4"></video>
+    <video class="bg-video" autoplay muted loop playsinline
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_081042_df7202bf-bd80-4b2b-bbc6-1f09ba2870e9.mp4"></video>
+    <video class="bg-video" autoplay muted loop playsinline
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_080959_4cac5234-3573-464e-a5b7-76b94b8a7d61.mp4"></video>
+  </div>
+
+  <!-- PNG Overlay -->
+  <img class="png-overlay" src="https://soft-zoom-63098134.figma.site/_assets/v11/0b4a435b2df2747593c43d7a1c9b4578f7d8d90c.png" alt="">
+
+  <!-- Content Layer -->
+  <div class="content-layer">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="logo">Lumora</div>
+
+      <div class="nav-right-desktop liquid-glass" style="border-radius:999px;">
+        <a href="#" class="nav-link">How It Works</a>
+        <a href="#" class="nav-link">Features</a>
+        <a href="#" class="nav-link">Pricing</a>
+        <a href="#" class="nav-link">Community</a>
+        <button class="btn-solid">Get Started</button>
+      </div>
+
+      <button class="hamburger-btn liquid-glass" id="hamburgerBtn" aria-label="Toggle menu">
+        <span class="icon-wrap">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </span>
+      </button>
+    </nav>
+
+    <!-- Hero Content -->
+    <div class="hero-content" id="heroContent">
+      <div class="badge liquid-glass">Over 10,000 minds already finding their clarity</div>
+
+      <h1 class="hero-heading">Clarity in an Endlessly<br>Noisy Universe</h1>
+
+      <p class="hero-subtext">Rise above the chaos of pings, infinite scrolling, and relentless demands. Discover how to protect your presence and create with intention.</p>
+
+      <form class="email-form liquid-glass" onsubmit="return false;">
+        <input class="email-input" type="email" placeholder="Your Best Email" required>
+        <button class="btn-solid-sm" type="submit" onclick="this.">Get Early Access</button>
+      </form>
+
+      <div class="video-switcher" id="videoSwitcher">
+        <button class="video-switch-btn active" data-index="0">Golden Hour</button>
+        <button class="video-switch-btn" data-index="1">Still Water</button>
+        <button class="video-switch-btn" data-index="2">Deep Woods</button>
+        <button class="video-switch-btn" data-index="3">Quiet Dawn</button>
+      </div>
+    </div>
+
+    <div class="flex-spacer"></div>
+
+    <!-- Bottom Stats -->
+    <div class="stats-row">
+      <span>60+ Deep Sessions</span>
+      <span class="stat-divider">|</span>
+      <span>12,000+ Creators</span>
+      <span class="stat-divider">|</span>
+      <span>4.8 User Satisfaction</span>
+      <span class="stat-divider">|</span>
+      <span>Intentional-First Design</span>
+    </div>
+
+  </div>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu-overlay" id="mobileMenu">
+    <div class="mobile-menu-panel">
+      <a href="#" class="mobile-link">How It Works</a>
+      <a href="#" class="mobile-link">Features</a>
+      <a href="#" class="mobile-link">Pricing</a>
+      <a href="#" class="mobile-link">Community</a>
+      <button class="mobile-cta">Get Started</button>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // ---------- Mobile menu toggle ----------
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  let menuOpen = false;
+
+  hamburgerBtn.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    hamburgerBtn.classList.toggle('open', menuOpen);
+    mobileMenu.classList.toggle('open', menuOpen);
+  });
+
+  mobileMenu.addEventListener('click', (e) => {
+    if (e.target === mobileMenu) {
+      menuOpen = false;
+      hamburgerBtn.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    }
+  });
+
+  document.querySelectorAll('.mobile-link, .mobile-cta').forEach(el => {
+    el.addEventListener('click', () => {
+      menuOpen = false;
+      hamburgerBtn.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  // ---------- Video switching logic ----------
+  const videos = document.querySelectorAll('.bg-video');
+  const switchButtons = document.querySelectorAll('.video-switch-btn');
+  const heroContent = document.getElementById('heroContent');
+
+  let activeVideo = 0;
+  let isTransitioning = false;
+  const TRANSITION_MS = 1000;
+
+  function setActiveVideo(index) {
+    if (index === activeVideo || isTransitioning) return;
+
+    isTransitioning = true;
+    activeVideo = index;
+
+    videos.forEach((v, i) => {
+      v.classList.toggle('active', i === index);
+    });
+
+    switchButtons.forEach((btn, i) => {
+      btn.classList.toggle('active', i === index);
+    });
+
+    // Dark mode only for 3rd video (index 2 = "Deep Woods")
+    heroContent.classList.toggle('dark-mode', index === 2);
+
+    setTimeout(() => {
+      isTransitioning = false;
+    }, TRANSITION_MS);
+  }
+
+  switchButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-index'), 10);
+      setActiveVideo(idx);
+    });
+  });
+</script>
+
+</body>
+</html>
